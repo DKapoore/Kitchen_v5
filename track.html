@@ -50,7 +50,7 @@
     <div id="out"></div>
   </div>
   <script>
-    var ST = ['Order Received', 'Payment Verification', 'Order Confirmed', 'Preparing', 'Ready for Delivery', 'Out for Delivery', 'Delivered'];
+    var ST = ['Order Received', 'Payment Verified', 'Preparing', 'Ready', 'Out for Delivery', 'Delivered'];
     function $(id) { return document.getElementById(id); }
     function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; }
     function apiCall(fn, args) {
@@ -81,12 +81,14 @@
         var d = r.data, idx = 1, note = '';
         if (d.paymentStatus === 'Payment Rejected') note = 'Your payment proof could not be verified. Please contact the kitchen on WhatsApp.';
         else if (d.paymentStatus === 'Awaiting Approval') note = 'Waiting for delivery area approval from the kitchen.';
-        else if (d.status === 'Cancelled') note = 'This order has been cancelled.';
+        else if (d.status === 'Cancelled' || d.status === 'Cancel Order') note = 'This order has been cancelled.';
         else {
           var map = {
+            'Order Received': d.paymentStatus === 'Payment Confirmed' ? 2 : 1,
             'New Order': d.paymentStatus === 'Payment Confirmed' ? 2 : 1,
             'Advance Payment Pending': 1,
             'Advance Payment Received': 2,
+            'Payment Verified': 2,
             'Order Confirmed': 2, 'Confirmed': 2,
             'Preparation Started': 3, 'Preparing': 3, 'Preparation Completed': 3,
             'Ready for Delivery': 4, 'Ready': 4,

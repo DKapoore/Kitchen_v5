@@ -199,6 +199,33 @@
       font-size: 13px; font-weight: 600; z-index: 99; display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.25);
     }
     pre.code { background: #1e1a18; color: #f5ebe4; padding: 12px; border-radius: 10px; overflow-x: auto; font-size: 12px; white-space: pre-wrap; word-break: break-word; }
+
+    /* Auto-refresh pill */
+    .ar-pill { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); font-size: 12px; font-weight: 600; padding: 6px 10px; min-height: 34px; border-radius: 99px; white-space: nowrap; }
+    .ar-pill.on { background: #e8f5ee; color: var(--success); border-color: #b8e1c8; }
+
+    /* Forward-only stage cell */
+    .st-cell { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+    .st-cell select { margin: 0; min-width: 148px; padding: 6px 8px; font-size: 12.5px; }
+    .st-cell button { flex: none; white-space: nowrap; }
+
+    /* Receipt preview */
+    .rcpt-wrap { text-align: center; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin: 10px 0; }
+    .rcpt-img { max-width: 100%; max-height: 380px; border-radius: 8px; border: 1px solid var(--border); background: #fff; }
+
+    /* Quick HH:MM AM/PM Clock Picker */
+    .clk-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-top: 4px; }
+    .clk-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .clk-readout { font-size: 20px; font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+    .ampm-row { display: inline-flex; gap: 4px; }
+    .clk-presets { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+    .clk-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 6px 0 4px; }
+    .clk-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+    .clk-btn { background: #fff; color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 6px 2px; min-height: 30px; font-size: 12px; font-weight: 600; cursor: pointer; font-variant-numeric: tabular-nums; }
+    .clk-btn:hover { background: #fff0e9; border-color: var(--primary); color: var(--primary); }
+    .clk-btn.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .clk-fine { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+    .clk-fine input { width: 64px; margin: 0; padding: 5px 6px; min-height: 30px; font-size: 12px; }
   </style>
 </head>
 <body>
@@ -297,6 +324,7 @@
         <button class="menu-toggle" id="btnMenuToggle">☰</button>
         <h2 id="pageTitle">Dashboard</h2>
         <span id="kitchenBadge" class="badge b-mut">Checking...</span>
+        <button type="button" class="ar-pill on" id="autoRefBtn" title="Click to toggle 1-minute auto-refresh">Auto: 60s</button>
         <button class="g sm" id="btnRefresh">Refresh</button>
       </header>
       <main class="content" id="viewRoot"></main>
@@ -329,6 +357,113 @@
       var WA_CONFIG_CACHE = { windowMode: 'POPUP', popupWidth: 980, popupHeight: 720, popupName: 'kitchen_wa_window', defaultCountryCode: '91' };
       var WA_TEMPLATES_CACHE = [];
       var STORE_SETTINGS_CACHE = {};
+
+      var CANON_STAGES = [
+        'Order Received',
+        'Payment Verified',
+        'Preparing',
+        'Ready',
+        'Out for Delivery',
+        'Delivered',
+        'Cancel Order'
+      ];
+      var STAGE_ALIAS = {
+        'Order Received': 'Order Received',
+        'New Order': 'Order Received',
+        'Advance Payment Pending': 'Order Received',
+        'Payment Verified': 'Payment Verified',
+        'Advance Payment Received': 'Payment Verified',
+        'Confirmed': 'Payment Verified',
+        'Order Confirmed': 'Payment Verified',
+        'Preparing': 'Preparing',
+        'Preparation Started': 'Preparing',
+        'Preparation Completed': 'Preparing',
+        'Ready': 'Ready',
+        'Ready for Delivery': 'Ready',
+        'Out for Delivery': 'Out for Delivery',
+        'Delivered': 'Delivered',
+        'Payment Completed': 'Delivered',
+        'Closed': 'Delivered',
+        'Cancel Order': 'Cancel Order',
+        'Cancelled': 'Cancel Order'
+      };
+      function normStage(st) {
+        var k = String(st || '').trim();
+        return STAGE_ALIAS[k] || k || 'Order Received';
+      }
+      function stageIndexOf(st) { return CANON_STAGES.indexOf(normStage(st)); }
+      function isStageLocked(st) { var i = stageIndexOf(st); return i === 5 || i === 6; }
+      function pad2(n) { return (n < 10 ? '0' : '') + n; }
+      function todayYmd() {
+        var d = new Date();
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+      }
+      function defaultNowHHMM() {
+        var d = new Date();
+        return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+      }
+      function parse24To12(hhmm) {
+        var m = String(hhmm || '').match(/^(\d{1,2}):(\d{2})$/);
+        var h24 = m ? Math.min(23, Math.max(0, Number(m[1]))) : new Date().getHours();
+        var min = m ? Math.min(59, Math.max(0, Number(m[2]))) : new Date().getMinutes();
+        var ap = h24 >= 12 ? 'PM' : 'AM';
+        var h12 = h24 % 12;
+        if (h12 === 0) h12 = 12;
+        return { h12: h12, min: min, ap: ap };
+      }
+      function format12To24(h12, min, ap) {
+        var h = Number(h12) % 12;
+        if (ap === 'PM') h += 12;
+        return pad2(h) + ':' + pad2(Math.min(59, Math.max(0, Number(min) || 0)));
+      }
+      function stageOptionsHtml(currentStage) {
+        var cur = normStage(currentStage);
+        var ci = stageIndexOf(cur);
+        var locked = ci === 5 || ci === 6;
+        return CANON_STAGES.map(function (name, idx) {
+          var selected = idx === ci ? ' selected' : '';
+          var disabled = '';
+          if (locked && idx !== ci) disabled = ' disabled';
+          else if (!locked && idx !== 6 && ci >= 0 && idx < ci) disabled = ' disabled';
+          var suffix = (idx < ci && !locked && idx !== 6) ? ' (done)' : '';
+          return '<option value="' + esc(name) + '"' + selected + disabled + '>' + esc(name + suffix) + '</option>';
+        }).join('');
+      }
+
+      /* Auto-refresh every 60 seconds */
+      var AUTO_REF_SEC = 60;
+      var AUTO_REF_LEFT = AUTO_REF_SEC;
+      var AUTO_REF_ON = true;
+      var AUTO_REF_TIMER = null;
+      function updateAutoRefLabel() {
+        var b = $('autoRefBtn');
+        if (!b) return;
+        b.classList.toggle('on', AUTO_REF_ON);
+        b.textContent = AUTO_REF_ON ? ('Auto: ' + AUTO_REF_LEFT + 's') : 'Auto: Off';
+      }
+      function stopAutoRefresh() {
+        if (AUTO_REF_TIMER) { clearInterval(AUTO_REF_TIMER); AUTO_REF_TIMER = null; }
+      }
+      function startAutoRefresh() {
+        stopAutoRefresh();
+        AUTO_REF_LEFT = AUTO_REF_SEC;
+        updateAutoRefLabel();
+        AUTO_REF_TIMER = setInterval(function () {
+          if (!AUTO_REF_ON || !SESSION_TOKEN) return;
+          var mb = $('modalBg');
+          if (mb && mb.classList.contains('open')) return;
+          if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+          AUTO_REF_LEFT--;
+          if (AUTO_REF_LEFT <= 0) {
+            AUTO_REF_LEFT = AUTO_REF_SEC;
+            if (['dashboard', 'orders', 'followups', 'pipeline', 'notifications'].includes(CURRENT_VIEW)) {
+              renderView(CURRENT_VIEW, true);
+            }
+            api('dashboard').then(function (dr) { if (dr && dr.success) updateBadges(dr.data); });
+          }
+          updateAutoRefLabel();
+        }, 1000);
+      }
 
       function $(id) { return document.getElementById(id); }
       function esc(t) {
@@ -491,6 +626,7 @@
 
       $('btnLogout').onclick = function () {
         var done = function () {
+          stopAutoRefresh();
           SESSION_TOKEN = '';
           CURRENT_USER = '';
           showAuthScreen();
@@ -515,6 +651,7 @@
           }
         });
         navigate('dashboard');
+        startAutoRefresh();
       }
 
       /* ================= NAVIGATION ================= */
@@ -609,7 +746,13 @@
         $('sidebar').classList.remove('open');
         $('sbBackdrop').classList.remove('open');
       };
-      $('btnRefresh').onclick = function () { renderView(CURRENT_VIEW); toast('Refreshed'); };
+      $('btnRefresh').onclick = function () { AUTO_REF_LEFT = AUTO_REF_SEC; updateAutoRefLabel(); renderView(CURRENT_VIEW); toast('Refreshed'); };
+      if ($('autoRefBtn')) $('autoRefBtn').onclick = function () {
+        AUTO_REF_ON = !AUTO_REF_ON;
+        if (AUTO_REF_ON) AUTO_REF_LEFT = AUTO_REF_SEC;
+        updateAutoRefLabel();
+        toast(AUTO_REF_ON ? 'Auto-refresh ON (every 60s)' : 'Auto-refresh paused');
+      };
 
       function updateBadges(dash) {
         var kb = $('kitchenBadge');
@@ -625,9 +768,9 @@
         else bo.style.display = 'none';
       }
 
-      function renderView(view) {
+      function renderView(view, silent) {
         var root = $('viewRoot');
-        root.innerHTML = '<div class="card muted">Loading…</div>';
+        if (!silent) root.innerHTML = '<div class="card muted">Loading…</div>';
         if (view === 'dashboard') return renderDashboard(root);
         if (view === 'orders') return renderOrders(root);
         if (view === 'followups') return renderFollowups(root);
@@ -705,31 +848,57 @@
 
           function draw(list) {
             $('ordTbody').innerHTML = list.map(function (o) {
+              var curStage = normStage(o['Order Status']);
+              var locked = isStageLocked(curStage);
               var pClass = o['Payment Status'] === 'Payment Confirmed' ? 'b-ok' : o['Payment Status'] === 'Payment Verification Pending' ? 'b-warn' : 'b-mut';
+              var hasProof = !!(o['Receipt URL'] || o['UPI Txn ID']);
               return '<tr>' +
                 '<td><b>' + esc(o['Order ID']) + '</b><br><small class="muted">' + esc(o['Order Date']) + ' ' + esc(o['Order Time']) + '</small></td>' +
                 '<td>' + esc(o['Customer Name']) + '<br><small class="muted">' + esc(o.Mobile) + ' · ' + esc(o.Area) + '</small></td>' +
                 '<td>' + esc(o.Dish) + '</td>' +
                 '<td><b>₹' + esc(o['Final Amount']) + '</b><br><small class="muted">Del: ₹' + esc(o.Delivery) + '</small></td>' +
                 '<td><span class="badge ' + pClass + '">' + esc(o['Payment Status']) + '</span>' + (o['UPI Txn ID'] ? '<br><small class="muted">Ref: ' + esc(o['UPI Txn ID']) + '</small>' : '') + '</td>' +
-                '<td><select class="st-sel" data-id="' + esc(o['Order ID']) + '" style="margin:0;min-width:155px;padding:6px">' +
-                stages.map(function (s) { return '<option ' + (s.name === o['Order Status'] ? 'selected' : '') + '>' + esc(s.name) + '</option>'; }).join('') +
-                '</select></td>' +
+                '<td><div class="st-cell">' +
+                '<select class="st-sel" data-id="' + esc(o['Order ID']) + '" data-cur="' + esc(curStage) + '"' + (locked ? ' disabled' : '') + '>' +
+                stageOptionsHtml(curStage) +
+                '</select>' +
+                '<button type="button" class="sm act-save-stage" data-id="' + esc(o['Order ID']) + '" disabled>' + (locked ? 'Locked' : 'Save') + '</button>' +
+                '</div>' + (locked ? '<small class="muted">Final stage (cannot reverse)</small>' : '<small class="muted">Forward-only · click Save</small>') + '</td>' +
                 '<td><div class="row" style="gap:4px">' +
+                '<button class="g sm act-rcpt" data-id="' + esc(o['Order ID']) + '">' + (hasProof ? 'Receipt' : 'View Proof') + '</button>' +
                 (o['Payment Status'] !== 'Payment Confirmed' ? '<button class="s sm act-confirm" data-id="' + esc(o['Order ID']) + '">Verify Pay</button>' : '') +
                 (o['Payment Status'] === 'Payment Verification Pending' ? '<button class="r sm act-reject" data-id="' + esc(o['Order ID']) + '">Reject</button>' : '') +
                 '<button class="g sm act-qr" data-id="' + esc(o['Order ID']) + '">UPI QR</button>' +
                 '<button class="g sm act-tl" data-id="' + esc(o['Order ID']) + '">Timeline</button>' +
-                '<button class="g sm act-wa" data-id="' + esc(o['Order ID']) + '" data-mob="' + esc(o.Mobile) + '" data-name="' + esc(o['Customer Name']) + '" data-amt="' + esc(o['Final Amount']) + '" data-st="' + esc(o['Order Status']) + '" data-date="' + esc(o['Order Date']) + '">WA</button>' +
+                '<button class="g sm act-wa" data-id="' + esc(o['Order ID']) + '" data-mob="' + esc(o.Mobile) + '" data-name="' + esc(o['Customer Name']) + '" data-amt="' + esc(o['Final Amount']) + '" data-st="' + esc(curStage) + '" data-date="' + esc(o['Order Date']) + '">WA</button>' +
                 '</div></td></tr>';
             }).join('') || '<tr><td colspan="7" class="muted">No orders found.</td></tr>';
 
             document.querySelectorAll('.st-sel').forEach(function (sel) {
               sel.onchange = function () {
-                api('setStatus', { orderId: sel.dataset.id, value: sel.value }).then(function (x) {
-                  toast(x.success ? 'Stage updated' : x.message);
+                var saveBtn = document.querySelector('.act-save-stage[data-id="' + sel.dataset.id + '"]');
+                if (saveBtn && !isStageLocked(sel.dataset.cur)) {
+                  saveBtn.disabled = (sel.value === sel.dataset.cur);
+                }
+              };
+            });
+            document.querySelectorAll('.act-save-stage').forEach(function (btn) {
+              btn.onclick = function () {
+                var oid = btn.dataset.id;
+                var sel = document.querySelector('.st-sel[data-id="' + oid + '"]');
+                if (!sel) return;
+                var next = sel.value;
+                btn.disabled = true;
+                btn.textContent = 'Saving…';
+                api('setStatus', { orderId: oid, value: next }).then(function (x) {
+                  toast(x.success ? (x.message || ('Stage saved: ' + next)) : x.message);
+                  renderOrders(root);
+                  api('dashboard').then(function (dr) { if (dr && dr.success) updateBadges(dr.data); });
                 });
               };
+            });
+            document.querySelectorAll('.act-rcpt').forEach(function (b) {
+              b.onclick = function () { showReceiptModal(b.dataset.id, function () { renderOrders(root); }); };
             });
             document.querySelectorAll('.act-confirm').forEach(function (b) {
               b.onclick = function () {
@@ -771,6 +940,59 @@
             draw(orders.filter(function (o) {
               return !q || String(o['Order ID']).toLowerCase().includes(q) || String(o['Customer Name']).toLowerCase().includes(q) || String(o.Mobile).includes(q);
             }));
+          };
+        });
+      }
+
+      function showReceiptModal(orderId, onChanged) {
+        openModal('Receipt Preview — ' + orderId, '<div class="muted">Loading receipt…</div>');
+        api('receipt', { orderId: orderId }).then(function (r) {
+          if (!r.success) { $('modalBody').innerHTML = '<div class="err-box">' + esc(r.message) + '</div>'; return; }
+          var d = r.data || {};
+          var src = '';
+          var isPdf = false;
+          if (d.data && d.mime) {
+            isPdf = /pdf/i.test(d.mime);
+            src = 'data:' + d.mime + ';base64,' + d.data;
+          } else if (d.url) {
+            isPdf = /^data:application\/pdf/i.test(d.url) || /\.pdf(\?|$)/i.test(d.url);
+            src = d.url;
+          }
+          var pClass = d.paymentStatus === 'Payment Confirmed' ? 'b-ok' : d.paymentStatus === 'Payment Verification Pending' ? 'b-warn' : 'b-mut';
+          var previewHtml = src
+            ? (isPdf
+                ? '<div class="rcpt-wrap"><p style="margin:0 0 8px">PDF receipt uploaded.</p><a href="' + esc(src) + '" target="_blank" rel="noopener"><button type="button" class="g sm">Open PDF Receipt</button></a></div>'
+                : '<div class="rcpt-wrap"><img class="rcpt-img" src="' + esc(src) + '" alt="Payment Receipt">' + (d.url && /^https?:\/\//i.test(d.url) ? '<div style="margin-top:8px"><a href="' + esc(d.url) + '" target="_blank" rel="noopener" style="font-size:12px">Open full size</a></div>' : '') + '</div>')
+            : '<div class="note-box">No receipt image uploaded by the customer yet. Verify using the UPI Transaction ID below or bank SMS/statement.</div>';
+          var actions = d.paymentStatus !== 'Payment Confirmed'
+            ? '<div class="row" style="margin-top:12px">' +
+              '<button class="s" id="rcptConfirm">Verify Payment &amp; Confirm</button>' +
+              '<button class="r" id="rcptReject">Reject Payment</button>' +
+              '</div>'
+            : '<div class="ok-box" style="margin-top:12px">Payment is already verified and confirmed.</div>';
+          $('modalBody').innerHTML =
+            '<div style="background:var(--surface-alt);padding:10px 12px;border-radius:10px;font-size:13px">' +
+            '<b>' + esc(d.customerName || 'Customer') + '</b> · ₹' + esc(d.amount != null ? d.amount : '—') +
+            ' · <span class="badge ' + pClass + '">' + esc(d.paymentStatus || 'Unknown') + '</span>' +
+            '<div style="margin-top:4px">UPI Txn Ref: <b>' + esc(d.txnId || 'Not provided') + '</b> · Stage: <b>' + esc(normStage(d.orderStatus)) + '</b></div>' +
+            '</div>' + previewHtml + actions;
+          var cb = $('rcptConfirm');
+          if (cb) cb.onclick = function () {
+            cb.disabled = true;
+            api('confirmPayment', { orderId: orderId }).then(function (x) {
+              toast(x.success ? 'Payment verified & order moved to Payment Verified.' : x.message);
+              closeModal();
+              if (onChanged) onChanged();
+            });
+          };
+          var rb = $('rcptReject');
+          if (rb) rb.onclick = function () {
+            openModal('Reject Payment — ' + orderId, '<label>Reason</label><input id="rejNote" value="Payment receipt could not be verified."><button class="r" id="rejGo">Reject Payment</button>');
+            $('rejGo').onclick = function () {
+              api('rejectPayment', { orderId: orderId, note: $('rejNote').value }).then(function (x) {
+                closeModal(); toast(x.message); if (onChanged) onChanged();
+              });
+            };
           };
         });
       }
@@ -872,23 +1094,54 @@
       function openTimelineModal(orderId, onSaved) {
         api('orderTimeline', { orderId: orderId }).then(function (r) {
           if (!r.success) return toast(r.message);
-          var o = r.data.order, fu = r.data.followup, tl = r.data.timeline || [];
-          var stages = PIPELINE_STAGES.length ? PIPELINE_STAGES : [{ name: o['Order Status'] }];
+          var o = r.data.order, fu = r.data.followup || {}, tl = r.data.timeline || [];
+          var curStage = normStage(fu['Current Stage'] || o['Order Status']);
+          var locked = isStageLocked(curStage);
+          var defaultDate = fu['Next Followup Date'] || todayYmd();
+          var defaultTime = fu['Next Followup Time'] || defaultNowHHMM();
+          var tParts = parse24To12(defaultTime);
+
+          var hrsHtml = [1,2,3,4,5,6,7,8,9,10,11,12].map(function (h) {
+            return '<button type="button" class="clk-btn' + (h === tParts.h12 ? ' on' : '') + '" data-h="' + h + '">' + pad2(h) + '</button>';
+          }).join('');
+          var minsHtml = [0,5,10,15,20,25,30,35,40,45,50,55].map(function (m) {
+            return '<button type="button" class="clk-btn' + (m === tParts.min ? ' on' : '') + '" data-m="' + m + '">' + pad2(m) + '</button>';
+          }).join('');
+
           openModal('Order Timeline — ' + o['Order ID'],
-            '<div style="background:var(--surface-alt);padding:10px 12px;border-radius:10px;margin-bottom:12px;font-size:13px">' +
-            '<b>' + esc(o['Customer Name']) + '</b> · ' + esc(o.Mobile) + ' · ₹' + esc(o['Final Amount']) + ' (' + esc(o['Payment Status']) + ')' +
+            '<div style="background:var(--surface-alt);padding:10px 12px;border-radius:10px;margin-bottom:12px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
+            '<div><b>' + esc(o['Customer Name']) + '</b> · ' + esc(o.Mobile) + ' · ₹' + esc(o['Final Amount']) + ' (' + esc(o['Payment Status']) + ')</div>' +
+            '<button type="button" class="g sm" id="tlRcpt">Preview Receipt</button>' +
             '</div>' +
             '<div class="grid2">' +
-            '<div><label>Order Stage</label><select id="tlStage">' +
-            stages.map(function (s) { return '<option ' + (s.name === fu['Current Stage'] ? 'selected' : '') + '>' + esc(s.name) + '</option>'; }).join('') +
+            '<div><label>Order Stage' + (locked ? ' (Locked)' : ' (Forward-only)') + '</label><select id="tlStage"' + (locked ? ' disabled' : '') + '>' +
+            stageOptionsHtml(curStage) +
             '</select></div>' +
             '<div><label>Assigned Admin</label><input id="tlAdmin" value="' + esc(fu['Assigned Admin'] || 'admin') + '"></div>' +
-            '<div><label>Next Follow-up Date</label><input id="tlDate" type="date" value="' + esc(fu['Next Followup Date'] || '') + '"></div>' +
-            '<div><label>Next Follow-up Time</label><input id="tlTime" type="time" value="' + esc(fu['Next Followup Time'] || '') + '"></div>' +
             '</div>' +
-            '<label>Add Internal Note (appends to history, never overwrites past records)</label>' +
-            '<textarea id="tlNote" placeholder="e.g., Called customer, confirmed delivery window for 1:30 PM"></textarea>' +
-            '<div class="row"><button id="tlSave">Save Follow-up Update</button>' +
+            '<div style="margin-top:4px"><label>Delivery / Follow-up Date (Same Day default)</label><input id="tlDate" type="date" value="' + esc(defaultDate) + '" style="max-width:210px"></div>' +
+            '<div style="margin-top:6px"><label>Quick Clock Time (HH : MM AM/PM)</label>' +
+            '<input id="tlTime" type="hidden" value="' + esc(format12To24(tParts.h12, tParts.min, tParts.ap)) + '">' +
+            '<div class="clk-box">' +
+            '<div class="clk-top">' +
+            '<div class="clk-readout" id="clkReadout">' + pad2(tParts.h12) + ' : ' + pad2(tParts.min) + ' ' + tParts.ap + '</div>' +
+            '<div class="ampm-row">' +
+            '<button type="button" class="clk-btn' + (tParts.ap === 'AM' ? ' on' : '') + '" data-ap="AM" style="padding:6px 12px">AM</button>' +
+            '<button type="button" class="clk-btn' + (tParts.ap === 'PM' ? ' on' : '') + '" data-ap="PM" style="padding:6px 12px">PM</button>' +
+            '</div></div>' +
+            '<div class="clk-presets">' +
+            '<button type="button" class="clk-btn" data-preset="0" style="padding:4px 10px">Now</button>' +
+            '<button type="button" class="clk-btn" data-preset="30" style="padding:4px 10px">+30m</button>' +
+            '<button type="button" class="clk-btn" data-preset="60" style="padding:4px 10px">+1h</button>' +
+            '<button type="button" class="clk-btn" data-preset="120" style="padding:4px 10px">+2h</button>' +
+            '</div>' +
+            '<div class="clk-label">Hour (HH)</div><div class="clk-grid" id="clkHrs">' + hrsHtml + '</div>' +
+            '<div class="clk-label">Minute (MM)</div><div class="clk-grid" id="clkMins">' + minsHtml + '</div>' +
+            '<div class="clk-fine">Exact minute: <input type="number" id="clkMinExact" min="0" max="59" value="' + tParts.min + '"></div>' +
+            '</div></div>' +
+            '<label style="margin-top:10px">Add Internal Note (appends to history, never overwrites past records)</label>' +
+            '<textarea id="tlNote" placeholder="e.g., Delivery promised at 1:30 PM today"></textarea>' +
+            '<div class="row"><button id="tlSave">Save Stage &amp; Schedule</button>' +
             '<button class="g" id="tlWa">Quick WhatsApp Follow-up</button></div>' +
             '<hr style="border:0;border-top:1px solid var(--border);margin:16px 0">' +
             '<h3>Chronological History (' + tl.length + ')</h3><div style="margin-top:10px">' +
@@ -900,6 +1153,40 @@
                 '<small>' + esc(fmtDate(ev['Created At'])) + ' · ' + esc(ev.Channel) + ' · by ' + esc(ev.Actor) + '</small></div>';
             }).join('') + '</div>');
 
+          var selH = tParts.h12, selM = tParts.min, selAP = tParts.ap;
+          function syncClockUI() {
+            $('clkReadout').textContent = pad2(selH) + ' : ' + pad2(selM) + ' ' + selAP;
+            $('tlTime').value = format12To24(selH, selM, selAP);
+            $('clkMinExact').value = selM;
+            document.querySelectorAll('#clkHrs .clk-btn').forEach(function (b) { b.classList.toggle('on', Number(b.dataset.h) === selH); });
+            document.querySelectorAll('#clkMins .clk-btn').forEach(function (b) { b.classList.toggle('on', Number(b.dataset.m) === selM); });
+            document.querySelectorAll('.ampm-row .clk-btn').forEach(function (b) { b.classList.toggle('on', b.dataset.ap === selAP); });
+          }
+          document.querySelectorAll('#clkHrs .clk-btn').forEach(function (b) {
+            b.onclick = function () { selH = Number(b.dataset.h); syncClockUI(); };
+          });
+          document.querySelectorAll('#clkMins .clk-btn').forEach(function (b) {
+            b.onclick = function () { selM = Number(b.dataset.m); syncClockUI(); };
+          });
+          document.querySelectorAll('.ampm-row .clk-btn').forEach(function (b) {
+            b.onclick = function () { selAP = b.dataset.ap; syncClockUI(); };
+          });
+          $('clkMinExact').oninput = function () {
+            var v = Math.min(59, Math.max(0, Number(this.value) || 0));
+            selM = v; syncClockUI();
+          };
+          document.querySelectorAll('[data-preset]').forEach(function (b) {
+            b.onclick = function () {
+              var add = Number(b.dataset.preset) || 0;
+              var d = new Date(Date.now() + add * 60000);
+              var p = parse24To12(pad2(d.getHours()) + ':' + pad2(d.getMinutes()));
+              selH = p.h12; selM = p.min; selAP = p.ap;
+              $('tlDate').value = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+              syncClockUI();
+            };
+          });
+          $('tlRcpt').onclick = function () { showReceiptModal(orderId, function () { openTimelineModal(orderId, onSaved); if (onSaved) onSaved(); }); };
+
           $('tlSave').onclick = function () {
             api('updateFollowup', {
               orderId: orderId,
@@ -910,7 +1197,7 @@
               note: $('tlNote').value,
             }).then(function (res) {
               if (!res.success) return toast(res.message);
-              toast('Timeline updated');
+              toast('Stage & schedule saved');
               openTimelineModal(orderId, onSaved);
               if (onSaved) onSaved();
             });
@@ -918,7 +1205,7 @@
           $('tlWa').onclick = function () {
             openWhatsAppQuickModal({
               orderId: o['Order ID'], mobile: o.Mobile, name: o['Customer Name'],
-              amount: o['Final Amount'], status: $('tlStage').value, deliveryDate: o['Order Date']
+              amount: o['Final Amount'], status: $('tlStage').value, deliveryDate: $('tlDate').value || o['Order Date']
             });
           };
         });
