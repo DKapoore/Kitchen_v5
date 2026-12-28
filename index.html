@@ -210,6 +210,34 @@ ol.steps{text-align:left;padding-left:20px;margin:8px 0;font-size:14px;color:var
 <p>Payment Receipt: <b>Submitted</b><br>Payment proof received — verification pending.<br>Your order will be confirmed after verification.</p><p class="note">Please save your Order No.</p><br>
 <button id="strk" style="width:100%">Track Order</button><div class="row" style="margin-top:8px"><button class="g" id="sbk">Back to Home</button><button class="g" onclick="wa()">WhatsApp Us</button></div></div></div>
 
+<div class="sheet" id="notifSheet" role="dialog" aria-modal="true" aria-label="Notifications">
+  <div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <h3 style="margin:0">Notifications</h3>
+      <button type="button" class="g" style="min-height:34px;padding:4px 12px;font-size:13px" onclick="document.getElementById('notifSheet').classList.remove('open')">Close</button>
+    </div>
+    <div id="notifList" style="max-height:60vh;overflow-y:auto;-webkit-overflow-scrolling:touch"></div>
+  </div>
+</div>
+<div class="sheet" id="profSheet" role="dialog" aria-modal="true" aria-label="My Profile" style="z-index:55">
+  <div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <h3 id="pfTitle" style="margin:0">Create Your Profile</h3>
+      <button type="button" id="pfCloseBtn" class="g" style="min-height:34px;padding:4px 12px;font-size:13px">Close</button>
+    </div>
+    <p id="pfSub" style="font-size:13px;color:var(--muted);margin:0 0 12px">Please register once with your Full Name and 10-digit Mobile Number to continue to the menu, place orders, and receive kitchen updates.</p>
+    <label for="pfName">Full Name *</label>
+    <input id="pfName" placeholder="Enter your full name" maxlength="80" required>
+    <label for="pfMob">Mobile Number (10 digits) *</label>
+    <input id="pfMob" type="tel" inputmode="numeric" placeholder="e.g. 9876543210" maxlength="12" required>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);margin:4px 0 12px">
+      <input type="checkbox" id="pfOpt" checked style="width:auto;margin:0"> Receive in-app &amp; kitchen updates
+    </label>
+    <button type="button" id="pfSaveBtn" style="width:100%">Register &amp; Continue</button>
+    <p id="pfStatus" style="font-size:13px;margin:8px 0 0;min-height:18px"></p>
+  </div>
+</div>
+
 <script>
 var S={},X={},dishes=[],offersL=[],cat='All',view=localStorage.getItem('kview')||'grid',cur=null,dish=null,fq=1,Q={},KEY='kitchen_session',$=function(i){return document.getElementById(i)};
 function esc(t){var d=document.createElement('div');d.textContent=t==null?'':t;return d.innerHTML}
@@ -735,31 +763,4 @@ function renderLegalDoc(el,text){
   document.addEventListener('touchend',function(e){if(!e.changedTouches.length)return;var dx=e.changedTouches[0].clientX-tx0,dy=Math.abs(e.changedTouches[0].clientY-ty0);if(dy>50)return;if(dwrEl&&dwrEl.classList.contains('open')&&dx>60){dwrEl.classList.remove('open');if(ovlEl)ovlEl.classList.remove('open');}else if(edge&&dx<-60&&dwrEl&&!dwrEl.classList.contains('open')){dwrEl.classList.add('open');if(ovlEl)ovlEl.classList.add('open');}},{passive:true});
 })();
 </script>
-<div class="sheet" id="notifSheet" role="dialog" aria-modal="true" aria-label="Notifications">
-  <div>
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-      <h3 style="margin:0">Notifications</h3>
-      <button type="button" class="g" style="min-height:34px;padding:4px 12px;font-size:13px" onclick="document.getElementById('notifSheet').classList.remove('open')">Close</button>
-    </div>
-    <div id="notifList" style="max-height:60vh;overflow-y:auto;-webkit-overflow-scrolling:touch"></div>
-  </div>
-</div>
-<div class="sheet" id="profSheet" role="dialog" aria-modal="true" aria-label="My Profile" style="z-index:55">
-  <div>
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-      <h3 id="pfTitle" style="margin:0">Create Your Profile</h3>
-      <button type="button" id="pfCloseBtn" class="g" style="min-height:34px;padding:4px 12px;font-size:13px">Close</button>
-    </div>
-    <p id="pfSub" style="font-size:13px;color:var(--muted);margin:0 0 12px">Please register with your Full Name and 10-digit Mobile Number to continue to the menu, place orders, and receive kitchen updates.</p>
-    <label for="pfName">Full Name *</label>
-    <input id="pfName" placeholder="Enter your full name" maxlength="80" required>
-    <label for="pfMob">Mobile Number (10 digits) *</label>
-    <input id="pfMob" type="tel" inputmode="numeric" placeholder="e.g. 9876543210" maxlength="12" required>
-    <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);margin:4px 0 12px">
-      <input type="checkbox" id="pfOpt" checked style="width:auto;margin:0"> Receive in-app &amp; kitchen updates
-    </label>
-    <button type="button" id="pfSaveBtn" style="width:100%">Register &amp; Continue</button>
-    <p id="pfStatus" style="font-size:13px;margin:8px 0 0;min-height:18px"></p>
-  </div>
-</div>
 </body></html>

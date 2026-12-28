@@ -28,8 +28,18 @@
       --radius: 14px;
       --shadow: 0 2px 12px rgba(42,31,27,0.08);
     }
-    * { box-sizing: border-box; scrollbar-width: none; -ms-overflow-style: none; -webkit-tap-highlight-color: transparent; }
-    *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    @media (max-width: 900px) {
+      * { scrollbar-width: none; -ms-overflow-style: none; }
+      *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    }
+    @media (min-width: 901px) {
+      .sidebar, .modal, .table-wrap, html, body { scrollbar-width: thin; scrollbar-color: #d6c5ba transparent; }
+      .sidebar::-webkit-scrollbar, .modal::-webkit-scrollbar, .table-wrap::-webkit-scrollbar, html::-webkit-scrollbar, body::-webkit-scrollbar { width: 7px; height: 7px; }
+      .sidebar::-webkit-scrollbar-thumb, .modal::-webkit-scrollbar-thumb, .table-wrap::-webkit-scrollbar-thumb, html::-webkit-scrollbar-thumb, body::-webkit-scrollbar-thumb { background: #d6c5ba; border-radius: 99px; }
+      .sidebar::-webkit-scrollbar-thumb:hover, .modal::-webkit-scrollbar-thumb:hover { background: #bba598; }
+      .sidebar::-webkit-scrollbar-track, .modal::-webkit-scrollbar-track { background: transparent; }
+    }
     html, body { margin: 0; font: 14px/1.5 Karla, system-ui, sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; max-width: 100vw; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
     h1, h2, h3 { font-family: 'Playfair Display SC', Georgia, serif; margin: 0; color: var(--text); }
     button {
@@ -49,11 +59,15 @@
     button.sm { padding: 5px 10px; min-height: 30px; font-size: 12px; border-radius: 8px; }
     button.link { background: transparent; color: var(--primary); padding: 4px 6px; min-height: auto; font-weight: 600; }
     input, textarea, select {
-      width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 10px;
+      width: 100%; max-width: 460px; padding: 8px 11px; border: 1px solid var(--border); border-radius: 10px;
       font: inherit; background: #fff; color: var(--text); margin: 4px 0 10px;
     }
-    input[type="checkbox"] { width: auto; margin: 0 6px 0 0; }
-    textarea { min-height: 76px; resize: vertical; }
+    textarea { max-width: 680px; min-height: 76px; resize: vertical; }
+    #legalEditor { max-width: 100%; }
+    .modal input, .modal select, .modal textarea, .grid2 input, .grid2 select, .grid2 textarea, .grid3 input, .grid3 select, .grid4 input, .grid4 select, .auth-form input, table input, table select, .pw-wrap { max-width: 100%; }
+    .pw-wrap { max-width: 460px; }
+    .auth-form .pw-wrap, .modal .pw-wrap { max-width: 100%; }
+    input[type="checkbox"] { width: auto; max-width: none; margin: 0 6px 0 0; }
     label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); }
     .chk-row { display: flex; align-items: center; gap: 6px; margin: 8px 0; font-size: 13px; color: var(--text); font-weight: 600; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -95,6 +109,18 @@
     .sb-head b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .sb-head small { color: var(--muted); font-size: 11px; }
     .sb-sec { padding: 10px 14px 4px; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+    .sb-group { border-bottom: 1px solid #f4ebe4; padding: 4px 0; }
+    .sb-group-btn {
+      width: calc(100% - 12px); margin: 2px 6px; background: transparent; color: var(--muted);
+      font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em; font-weight: 700;
+      padding: 8px 10px; min-height: 32px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+    }
+    .sb-group-btn:hover { background: var(--surface-alt); color: var(--primary); }
+    .sb-chev { font-size: 11px; transition: transform .18s ease; display: inline-block; }
+    .sb-group.open .sb-chev { transform: rotate(90deg); }
+    .sb-group-body { display: none; padding-bottom: 4px; }
+    .sb-group.open .sb-group-body { display: block; }
     .nav-btn {
       width: calc(100% - 16px); margin: 2px 8px; text-align: left; background: transparent; color: var(--text);
       font-weight: 600; font-size: 13px; padding: 9px 12px; min-height: 36px; border-radius: 10px;
@@ -114,7 +140,7 @@
     }
     .menu-toggle { display: none; background: var(--surface-alt); color: var(--text); min-height: 36px; padding: 6px 10px; }
     .topbar h2 { font-size: 18px; flex: 1; }
-    .content { padding: 18px; max-width: 1240px; width: 100%; }
+    .content { padding: 18px; max-width: 1120px; width: 100%; }
 
     @media (max-width: 900px) {
       .sidebar { transform: translateX(-100%); }
@@ -220,32 +246,48 @@
         </div>
       </div>
 
-      <div class="sb-sec">Core Operations</div>
-      <button class="nav-btn active" data-view="dashboard">Dashboard</button>
-      <button class="nav-btn" data-view="orders">Orders <span class="nav-badge" id="bdgPending" style="display:none">0</span></button>
-      <button class="nav-btn" data-view="followups">Order Follow-ups <span class="nav-badge" id="bdgOverdue" style="display:none">0</span></button>
-      <button class="nav-btn" data-view="notifications">Notifications</button>
-      <button class="nav-btn" data-view="pipeline">Pipeline</button>
-      <button class="nav-btn" data-view="payments">Payments</button>
+      <div class="sb-group open" data-group="core">
+        <button type="button" class="sb-group-btn" aria-expanded="true"><span>Core Operations</span><span class="sb-chev">▸</span></button>
+        <div class="sb-group-body">
+          <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+          <button class="nav-btn" data-view="orders">Orders <span class="nav-badge" id="bdgPending" style="display:none">0</span></button>
+          <button class="nav-btn" data-view="followups">Order Follow-ups <span class="nav-badge" id="bdgOverdue" style="display:none">0</span></button>
+          <button class="nav-btn" data-view="notifications">Notifications</button>
+          <button class="nav-btn" data-view="pipeline">Pipeline</button>
+          <button class="nav-btn" data-view="payments">Payments</button>
+        </div>
+      </div>
 
-      <div class="sb-sec">Integrations &amp; Growth</div>
-      <button class="nav-btn" data-view="gateways">Payment Gateways</button>
-      <button class="nav-btn" data-view="whatsapp">WhatsApp Management</button>
-      <button class="nav-btn" data-view="seo">SEO Management</button>
+      <div class="sb-group" data-group="integrations">
+        <button type="button" class="sb-group-btn" aria-expanded="false"><span>Integrations &amp; Growth</span><span class="sb-chev">▸</span></button>
+        <div class="sb-group-body">
+          <button class="nav-btn" data-view="gateways">Payment Gateways</button>
+          <button class="nav-btn" data-view="whatsapp">WhatsApp Management</button>
+          <button class="nav-btn" data-view="seo">SEO Management</button>
+        </div>
+      </div>
 
-      <div class="sb-sec">Menu &amp; Store</div>
-      <button class="nav-btn" data-view="dishes">Dishes &amp; Menu</button>
-      <button class="nav-btn" data-view="offers">Offers &amp; Combos</button>
-      <button class="nav-btn" data-view="banners">Banners</button>
-      <button class="nav-btn" data-view="areas">Delivery Areas</button>
-      <button class="nav-btn" data-view="reviews">Reviews &amp; FAQ</button>
-      <button class="nav-btn" data-view="customers">Customers</button>
+      <div class="sb-group" data-group="menu">
+        <button type="button" class="sb-group-btn" aria-expanded="false"><span>Menu &amp; Store</span><span class="sb-chev">▸</span></button>
+        <div class="sb-group-body">
+          <button class="nav-btn" data-view="dishes">Dishes &amp; Menu</button>
+          <button class="nav-btn" data-view="offers">Offers &amp; Combos</button>
+          <button class="nav-btn" data-view="banners">Banners</button>
+          <button class="nav-btn" data-view="areas">Delivery Areas</button>
+          <button class="nav-btn" data-view="reviews">Reviews &amp; FAQ</button>
+          <button class="nav-btn" data-view="customers">Customers</button>
+        </div>
+      </div>
 
-      <div class="sb-sec">Administration</div>
-      <button class="nav-btn" data-view="settings">System Settings</button>
+      <div class="sb-group" data-group="admin">
+        <button type="button" class="sb-group-btn" aria-expanded="false"><span>Administration</span><span class="sb-chev">▸</span></button>
+        <div class="sb-group-body">
+          <button class="nav-btn" data-view="settings">System Settings</button>
+        </div>
+      </div>
 
       <div class="sb-foot">
-        <a href="/" target="_blank" rel="noopener" style="text-decoration:none"><button class="g sm" style="width:100%">View Live Storefront</button></a>
+        <a href="index.html" target="_blank" rel="noopener" style="text-decoration:none"><button type="button" class="g sm" style="width:100%">View Live Storefront</button></a>
         <button class="r sm" id="btnLogout" style="width:100%">Sign Out</button>
       </div>
     </aside>
@@ -495,12 +537,62 @@
         settings: 'System Settings',
       };
 
+      var SB_GROUP_KEY = 'kadmin_sb_groups';
+      function getOpenGroups() {
+        try {
+          var saved = JSON.parse(localStorage.getItem(SB_GROUP_KEY) || 'null');
+          if (saved && typeof saved === 'object') return saved;
+        } catch (e) {}
+        return { core: true, integrations: false, menu: false, admin: false };
+      }
+      function applyOpenGroups(map) {
+        document.querySelectorAll('.sb-group').forEach(function (g) {
+          var k = g.getAttribute('data-group');
+          var isOpen = !!map[k];
+          g.classList.toggle('open', isOpen);
+          var btn = g.querySelector('.sb-group-btn');
+          if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+      }
+      var OPEN_GROUPS = getOpenGroups();
+      applyOpenGroups(OPEN_GROUPS);
+      document.querySelectorAll('.sb-group-btn').forEach(function (btn) {
+        btn.onclick = function () {
+          var g = btn.closest('.sb-group');
+          if (!g) return;
+          var k = g.getAttribute('data-group');
+          OPEN_GROUPS[k] = !OPEN_GROUPS[k];
+          try { localStorage.setItem(SB_GROUP_KEY, JSON.stringify(OPEN_GROUPS)); } catch (e) {}
+          applyOpenGroups(OPEN_GROUPS);
+        };
+      });
+
+      function normalizeOrdersList(data) {
+        if (Array.isArray(data)) return data;
+        if (data && Array.isArray(data.orders)) return data.orders;
+        return [];
+      }
+
       function navigate(view) {
         CURRENT_VIEW = view;
         $('pageTitle').textContent = VIEW_TITLES[view] || view;
+        var activeBtn = null;
         document.querySelectorAll('.nav-btn').forEach(function (b) {
-          b.classList.toggle('active', b.getAttribute('data-view') === view);
+          var isAct = b.getAttribute('data-view') === view;
+          b.classList.toggle('active', isAct);
+          if (isAct) activeBtn = b;
         });
+        if (activeBtn) {
+          var grp = activeBtn.closest('.sb-group');
+          if (grp) {
+            var gk = grp.getAttribute('data-group');
+            if (!OPEN_GROUPS[gk]) {
+              OPEN_GROUPS[gk] = true;
+              try { localStorage.setItem(SB_GROUP_KEY, JSON.stringify(OPEN_GROUPS)); } catch (e) {}
+              applyOpenGroups(OPEN_GROUPS);
+            }
+          }
+        }
         $('sidebar').classList.remove('open');
         $('sbBackdrop').classList.remove('open');
         renderView(view);
@@ -601,7 +693,7 @@
         Promise.all([api('orders'), api('pipelineStats')]).then(function (res) {
           var r = res[0], ps = res[1];
           if (!r.success) { root.innerHTML = '<div class="err-box">' + esc(r.message) + '</div>'; return; }
-          var orders = r.data || [];
+          var orders = normalizeOrdersList(r.data);
           var stages = (ps.success && ps.data.stages) ? ps.data.stages : [];
           PIPELINE_STAGES = stages;
 
@@ -715,6 +807,7 @@
 
           root.innerHTML =
             '<div class="card">' +
+            '<p class="muted" style="margin:0 0 10px;font-size:12.5px"><b>Order Follow-ups</b> is your daily action desk: overdue/today call &amp; WhatsApp reminders, next follow-up date/time, assigned admin, notes &amp; timeline history per order.</p>' +
             '<div class="tabs">' +
             ['ALL', 'OVERDUE', 'TODAY', 'UPCOMING', 'COMPLETED'].map(function (f) {
               return '<button class="tab-btn ' + (FU_FILTER === f ? 'active' : '') + '" data-f="' + f + '">' + f + '</button>';
@@ -840,6 +933,7 @@
           var maxCount = Math.max(1, ...stages.map(function (s) { return s.count || 0; }));
           root.innerHTML =
             '<div class="card"><h3>Visual Order Pipeline (' + esc(r.data.totalOrders) + ' orders)</h3>' +
+            '<p class="muted" style="margin:-4px 0 12px;font-size:12.5px"><b>Pipeline</b> shows how many orders are currently in each stage and lets you customize stage names, colors, order, and customer visibility.</p>' +
             stages.map(function (s) {
               var pct = Math.round(((s.count || 0) / maxCount) * 100);
               return '<div class="bar-row"><span><b>' + esc(s.name) + '</b></span><div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + esc(s.color) + '"></div></div><b>' + esc(s.count) + '</b></div>';
@@ -1251,24 +1345,129 @@
 
       function renderReviewsFaq(root) {
         Promise.all([api('list', { sheet: 'REVIEWS' }), api('list', { sheet: 'FAQ' })]).then(function (res) {
-          var revs = res[0].data || [], faqs = res[1].data || [];
+          var revs = (res[0] && res[0].data) || [], faqs = (res[1] && res[1].data) || [];
           root.innerHTML =
-            '<div class="card"><h3>Customer Reviews (' + revs.length + ')</h3><div class="table-wrap"><table><thead><tr><th>Name</th><th>Rating</th><th>Review</th><th>Active</th></tr></thead><tbody>' +
-            revs.map(function (rv) { return '<tr><td><b>' + esc(rv.Name) + '</b></td><td>' + esc(rv.Rating) + '★</td><td>' + esc(rv.Review) + '</td><td>' + (rv.Active ? 'Yes' : 'No') + '</td></tr>'; }).join('') + '</tbody></table></div></div>' +
-            '<div class="card"><h3>FAQs (' + faqs.length + ')</h3><div class="table-wrap"><table><thead><tr><th>Question</th><th>Answer</th><th>Active</th></tr></thead><tbody>' +
-            faqs.map(function (fq) { return '<tr><td><b>' + esc(fq.Question) + '</b></td><td>' + esc(fq.Answer) + '</td><td>' + (fq.Active ? 'Yes' : 'No') + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+            '<div class="card">' +
+            '<div class="row" style="justify-content:space-between;margin-bottom:10px"><h3>Customer Reviews (' + revs.length + ')</h3><button class="sm" id="revAdd">+ Add Review</button></div>' +
+            '<div class="table-wrap"><table><thead><tr><th>Name</th><th>Rating</th><th>Review</th><th>Active</th><th>Actions</th></tr></thead><tbody>' +
+            (revs.map(function (rv) {
+              var isAct = rv.Active === true || String(rv.Active).toUpperCase() === 'TRUE';
+              return '<tr><td><b>' + esc(rv.Name) + '</b><br><small class="muted">' + esc(rv.Date || '') + '</small></td>' +
+                '<td>' + esc(rv.Rating) + '★</td>' +
+                '<td style="max-width:340px">' + esc(rv.Review) + '</td>' +
+                '<td><span class="badge ' + (isAct ? 'b-ok' : 'b-mut') + '">' + (isAct ? 'Yes' : 'No') + '</span></td>' +
+                '<td><button class="g sm rev-ed" data-id="' + esc(rv['Review ID']) + '">Edit</button> <button class="r sm rev-del" data-id="' + esc(rv['Review ID']) + '">Delete</button></td></tr>';
+            }).join('') || '<tr><td colspan="5" class="muted">No reviews added yet.</td></tr>') +
+            '</tbody></table></div></div>' +
+            '<div class="card">' +
+            '<div class="row" style="justify-content:space-between;margin-bottom:10px"><h3>FAQs (' + faqs.length + ')</h3><button class="sm" id="faqAdd">+ Add FAQ</button></div>' +
+            '<div class="table-wrap"><table><thead><tr><th>Question</th><th>Answer</th><th>Order</th><th>Active</th><th>Actions</th></tr></thead><tbody>' +
+            (faqs.map(function (fq) {
+              var isAct = fq.Active === true || String(fq.Active).toUpperCase() === 'TRUE';
+              return '<tr><td><b>' + esc(fq.Question) + '</b></td>' +
+                '<td style="max-width:360px">' + esc(fq.Answer) + '</td>' +
+                '<td>' + esc(fq['Sort Order'] || 0) + '</td>' +
+                '<td><span class="badge ' + (isAct ? 'b-ok' : 'b-mut') + '">' + (isAct ? 'Yes' : 'No') + '</span></td>' +
+                '<td><button class="g sm fq-ed" data-id="' + esc(fq['FAQ ID']) + '">Edit</button> <button class="r sm fq-del" data-id="' + esc(fq['FAQ ID']) + '">Delete</button></td></tr>';
+            }).join('') || '<tr><td colspan="5" class="muted">No FAQs added yet.</td></tr>') +
+            '</tbody></table></div></div>';
+
+          function openReviewModal(existing) {
+            var isAct = existing ? (existing.Active === true || String(existing.Active).toUpperCase() === 'TRUE') : true;
+            openModal(existing ? 'Edit Review — ' + existing['Review ID'] : 'Add Customer Review',
+              '<label>Customer Name *</label><input id="rvName" value="' + esc(existing ? existing.Name || '' : '') + '">' +
+              '<label>Rating (1 to 5) *</label><select id="rvRating">' +
+              [5, 4, 3, 2, 1].map(function (n) { return '<option value="' + n + '"' + (Number(existing ? existing.Rating : 5) === n ? ' selected' : '') + '>' + n + ' Star' + (n > 1 ? 's' : '') + '</option>'; }).join('') +
+              '</select>' +
+              '<label>Review Text *</label><textarea id="rvText">' + esc(existing ? existing.Review || '' : '') + '</textarea>' +
+              '<label>Image URL (optional)</label><input id="rvImg" placeholder="https://..." value="' + esc(existing ? existing.Image || '' : '') + '">' +
+              '<label class="chk-row"><input type="checkbox" id="rvAct" ' + (isAct ? 'checked' : '') + '> Active (visible on storefront)</label>' +
+              '<button id="rvSave">Save Review</button>');
+            $('rvSave').onclick = function () {
+              var obj = existing ? Object.assign({}, existing) : {};
+              obj.Name = $('rvName').value.trim();
+              obj.Rating = Number($('rvRating').value) || 5;
+              obj.Review = $('rvText').value.trim();
+              obj.Image = $('rvImg').value.trim();
+              obj.Active = $('rvAct').checked;
+              if (!obj.Name || !obj.Review) return toast('Name and review text are required.');
+              api('save', { sheet: 'REVIEWS', row: obj }).then(function (x) {
+                if (!x.success) return toast(x.message);
+                closeModal(); toast('Review saved!'); renderReviewsFaq(root);
+              });
+            };
+          }
+
+          function openFaqModal(existing) {
+            var isAct = existing ? (existing.Active === true || String(existing.Active).toUpperCase() === 'TRUE') : true;
+            openModal(existing ? 'Edit FAQ — ' + existing['FAQ ID'] : 'Add FAQ',
+              '<label>Question *</label><input id="fqQ" value="' + esc(existing ? existing.Question || '' : '') + '">' +
+              '<label>Answer *</label><textarea id="fqA">' + esc(existing ? existing.Answer || '' : '') + '</textarea>' +
+              '<label>Sort Order</label><input id="fqOrd" type="number" value="' + esc(existing ? existing['Sort Order'] || 0 : faqs.length + 1) + '">' +
+              '<label class="chk-row"><input type="checkbox" id="fqAct" ' + (isAct ? 'checked' : '') + '> Active (visible on storefront)</label>' +
+              '<button id="fqSave">Save FAQ</button>');
+            $('fqSave').onclick = function () {
+              var obj = existing ? Object.assign({}, existing) : {};
+              obj.Question = $('fqQ').value.trim();
+              obj.Answer = $('fqA').value.trim();
+              obj['Sort Order'] = Number($('fqOrd').value) || 0;
+              obj.Active = $('fqAct').checked;
+              if (!obj.Question || !obj.Answer) return toast('Question and answer are required.');
+              api('save', { sheet: 'FAQ', row: obj }).then(function (x) {
+                if (!x.success) return toast(x.message);
+                closeModal(); toast('FAQ saved!'); renderReviewsFaq(root);
+              });
+            };
+          }
+
+          $('revAdd').onclick = function () { openReviewModal(null); };
+          document.querySelectorAll('.rev-ed').forEach(function (b) {
+            b.onclick = function () { openReviewModal(revs.find(function (x) { return x['Review ID'] === b.dataset.id; })); };
+          });
+          document.querySelectorAll('.rev-del').forEach(function (b) {
+            b.onclick = function () {
+              api('delete', { sheet: 'REVIEWS', id: b.dataset.id }).then(function (x) {
+                toast(x.message); renderReviewsFaq(root);
+              });
+            };
+          });
+          $('faqAdd').onclick = function () { openFaqModal(null); };
+          document.querySelectorAll('.fq-ed').forEach(function (b) {
+            b.onclick = function () { openFaqModal(faqs.find(function (x) { return x['FAQ ID'] === b.dataset.id; })); };
+          });
+          document.querySelectorAll('.fq-del').forEach(function (b) {
+            b.onclick = function () {
+              api('delete', { sheet: 'FAQ', id: b.dataset.id }).then(function (x) {
+                toast(x.message); renderReviewsFaq(root);
+              });
+            };
+          });
         });
       }
 
       function renderNotifications(root) {
-        api('notifications').then(function (r) {
-          if (!r.success) { root.innerHTML = '<div class="err-box">' + esc(r.message) + '</div>'; return; }
+        Promise.all([api('notifications'), api('orders')]).then(function (res) {
+          var r = res[0], ordRes = res[1];
+          if (!r || !r.success) { root.innerHTML = '<div class="err-box">' + esc((r && r.message) || 'Failed to load notifications.') + '</div>'; return; }
           var list = r.data.notifications || [];
+          var allOrders = (ordRes && ordRes.success) ? normalizeOrdersList(ordRes.data) : [];
+          var openOrders = allOrders.filter(function (o) {
+            var st = String(o['Order Status'] || '').toLowerCase();
+            return st !== 'closed' && st !== 'cancelled';
+          });
+          var orderOpts = '<option value="">— Select an open order (auto-fill mobile) —</option>' +
+            openOrders.map(function (o) {
+              var mob = String(o.Mobile || '').replace(/\D/g, '').slice(-10);
+              var label = (o['Customer Name'] || 'Customer') + ' · ' + (o['Order ID'] || '') + ' · ' + (o['Order Status'] || 'New') + ' (' + mob + ')';
+              return '<option value="' + esc(mob) + '" data-oid="' + esc(o['Order ID'] || '') + '" data-name="' + esc(o['Customer Name'] || '') + '">' + esc(label) + '</option>';
+            }).join('');
+
           root.innerHTML =
             '<div class="card"><h3>Send New Notification (In-App &amp; WhatsApp)</h3>' +
             '<div class="grid2">' +
             '<div><label>Title</label><input id="nfTitle" placeholder="e.g. Today\'s Fresh Special Thali"></div>' +
             '<div><label>Type</label><select id="nfType"><option value="INFO">Info / Update</option><option value="OFFER">Special Offer</option><option value="ORDER">Order Alert</option><option value="ALERT">Important Notice</option></select></div>' +
+            '<div><label>Open Orders Quick Select (' + openOrders.length + ' active)</label><select id="nfOrderPick">' + orderOpts + '</select></div>' +
             '<div><label>Target Audience</label><select id="nfTarget"><option value="ALL">All Customers (Broadcast)</option><option value="MOBILE">Specific Customer Mobile</option></select></div>' +
             '<div id="nfMobWrap" style="display:none"><label>Customer Mobile (10 digits)</label><input id="nfMob" placeholder="e.g. 9876543210"></div>' +
             '</div>' +
@@ -1290,6 +1489,22 @@
                 '<td><button class="r sm nf-del" data-id="' + esc(n['Notification ID']) + '">Delete</button></td></tr>';
             }).join('') + '</tbody></table></div></div>';
 
+          $('nfOrderPick').onchange = function () {
+            var opt = this.options[this.selectedIndex];
+            var mob = this.value;
+            var hint = $('nfHint');
+            if (!mob) { if (hint) hint.style.display = 'none'; return; }
+            $('nfTarget').value = 'MOBILE';
+            $('nfMobWrap').style.display = 'block';
+            $('nfMob').value = mob;
+            if (!$('nfTitle').value.trim()) {
+              $('nfTitle').value = 'Update on Order ' + (opt.getAttribute('data-oid') || '');
+            }
+            if (hint) {
+              hint.style.display = 'block';
+              hint.textContent = 'Selected customer: ' + (opt.getAttribute('data-name') || 'Customer') + ' (' + mob + ') — Order ' + (opt.getAttribute('data-oid') || '');
+            }
+          };
           $('nfTarget').onchange = function () {
             $('nfMobWrap').style.display = this.value === 'MOBILE' ? 'block' : 'none';
           };
