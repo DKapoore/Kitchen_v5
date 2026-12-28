@@ -55,8 +55,13 @@
     function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; }
     function apiCall(fn, args) {
       var ep = window.KITCHEN_API || '/api/rpc';
-      return fetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fn: fn, args: args }) })
-        .then(function(r) { return r.json(); });
+      var isGas = /script\.google(usercontent)?\.com/i.test(ep);
+      return fetch(ep, {
+        method: 'POST',
+        headers: { 'Content-Type': isGas ? 'text/plain;charset=utf-8' : 'application/json' },
+        redirect: 'follow',
+        body: JSON.stringify({ fn: fn, args: args })
+      }).then(function(r) { return r.json(); });
     }
     (function() {
       var q = new URLSearchParams(location.search);

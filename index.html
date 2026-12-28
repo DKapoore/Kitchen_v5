@@ -215,8 +215,20 @@ var S={},X={},dishes=[],offersL=[],cat='All',view=localStorage.getItem('kview')|
 function esc(t){var d=document.createElement('div');d.textContent=t==null?'':t;return d.innerHTML}
 function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none'},3500)}
 function api(fn,args){
-  if(window.KITCHEN_API)return fetch(window.KITCHEN_API,{method:'POST',body:JSON.stringify({fn:fn,args:args})}).then(function(r){return r.json()}).catch(function(){return {success:false,message:'Network problem. Please check your internet and try again.'}});
-  return new Promise(function(res){google.script.run.withSuccessHandler(res).withFailureHandler(function(){res({success:false,message:'Something went wrong. Please try again.'})})[fn].apply(null,args)})}
+  if(window.KITCHEN_API){
+    return fetch(window.KITCHEN_API,{
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      redirect:'follow',
+      body:JSON.stringify({fn:fn,args:args||[]})
+    }).then(function(r){
+      return r.text().then(function(txt){
+        if(!r.ok)return {success:false,message:'Server error (HTTP '+r.status+'). Please try again.'};
+        try{return JSON.parse(txt);}catch(e){return {success:false,message:'Invalid response from server. Check Apps Script /exec URL and access (Anyone).'};}
+      });
+    }).catch(function(){return {success:false,message:'Network problem. Please check your internet or backend URL and try again.'}});
+  }
+  return new Promise(function(res){google.script.run.withSuccessHandler(res).withFailureHandler(function(){res({success:false,message:'Something went wrong. Please try again.'})})[fn].apply(null,args||[])})}
 function money(n){return (S.Currency||'₹')+n}function save(){localStorage.setItem(KEY,JSON.stringify(cur));renderResume()}
 function maxQ(){return +S['Max Quantity']||20}
 function closeSheets(){document.querySelectorAll('.sheet').forEach(function(s){s.classList.remove('open')});cartBar()}
@@ -357,7 +369,9 @@ function openForm(id){
   if(cur&&cur.state!=='done'){toast('You have an order in progress — resuming it.');return resume()}
   if(id){var d=dishById(id);if(!d||!d.available)return toast('Currently unavailable');cart[id]=Math.min(maxQ(),(cart[id]||0)+(Q[id]||1));Q[id]=1;var o=document.querySelector('[data-q="'+id+'"]');if(o)o.textContent=1;saveCart()}
   if(!cartLines().length)return toast('Your order is empty. Add a dish first.');
-  $('fTitle').textContent='Your order';renderItems();gmsg('');var K=X.gps||{};$('gnote').textContent=(K.require||K.block?'📍 Your location is used only to check whether delivery is available in your area. It is not required to automatically determine your full address.':'')+(K.radius?' 📍 Delivery available within '+K.radius+' KM':'');$('gnote').style.display=$('gnote').textContent?'block':'none';$('fSheet').classList.add('open');cartBar()}
+  $('fTitle').textContent='Your order';renderItems();gmsg('');
+  try{var _pf=JSON.parse(localStorage.getItem('kuser_profile')||'null');if(_pf){if(!$('fn').value&&_pf.name)$('fn').value=_pf.name;if(!$('fm').value&&_pf.mobile)$('fm').value=_pf.mobile;}}catch(e){}
+  var K=X.gps||{};$('gnote').textContent=(K.require||K.block?'📍 Your location is used only to check whether delivery is available in your area. It is not required to automatically determine your full address.':'')+(K.radius?' 📍 Delivery available within '+K.radius+' KM':'');$('gnote').style.display=$('gnote').textContent?'block':'none';$('fSheet').classList.add('open');cartBar()}
 function delFx(){if(S['Delivery Mode']==='MANUAL')return null;var t=String(S['Delivery Charge Type']||'').toUpperCase();if(t==='FIXED')return +S['Fixed Delivery Charge']||0;if(t==='AREA'){var c=(X.areaCharges||{})[areaVal()];return c==null?null:+c}return null}
 function renderItems(){var l=cartLines();$('fitems').innerHTML=l.map(function(x){return '<div class="li"><span style="flex:1;min-width:0"><b>'+esc(x.d.name)+'</b><br><small>'+money(x.d.price)+' each</small></span><span class="qt"><button type="button" aria-label="Decrease '+esc(x.d.name)+'" data-c="-1" data-id="'+esc(x.d.id)+'">−</button><output>'+x.q+'</output><button type="button" aria-label="Increase '+esc(x.d.name)+'" data-c="1" data-id="'+esc(x.d.id)+'">+</button></span><button type="button" class="g" style="min-height:34px;padding:4px 10px" aria-label="Remove '+esc(x.d.name)+'" data-c="x" data-id="'+esc(x.d.id)+'">×</button></div>'}).join('');calc()}
 $('fitems').onclick=function(e){var b=e.target.closest('button');if(!b)return;var id=b.getAttribute('data-id'),a=b.getAttribute('data-c');if(a==='x')delete cart[id];else cart[id]=Math.max(0,Math.min(maxQ(),(cart[id]||0)+ +a));if(!cart[id])delete cart[id];saveCart();if(!cartLines().length){closeSheets();return toast('Your order is empty.')}renderItems()};
@@ -567,8 +581,27 @@ function renderLegalDoc(el,text){
       }
     }).catch(function(){});
   }
+  function cleanMob10(v){
+    var d=String(v||'').replace(/\D/g,'');
+    if(d.length===12&&d.indexOf('91')===0)d=d.slice(2);
+    else if(d.length===11&&d.charAt(0)==='0')d=d.slice(1);
+    return d;
+  }
+  function applyProfileToForms(p){
+    if(!p)return;
+    var fn=document.getElementById('fn'),fm=document.getElementById('fm'),tm=document.getElementById('tm');
+    if(fn&&!fn.value&&p.name)fn.value=p.name;
+    if(fm&&!fm.value&&p.mobile)fm.value=cleanMob10(p.mobile);
+    if(tm&&!tm.value&&p.mobile)tm.value=cleanMob10(p.mobile);
+  }
   function hasValidProfile(p){
-    return !!(p&&String(p.name||'').trim().length>=2&&/^[6-9]\d{9}$/.test(String(p.mobile||'').replace(/\D/g,'')));
+    return !!(p&&String(p.name||'').trim().length>=2&&/^[6-9]\d{9}$/.test(cleanMob10(p.mobile)));
+  }
+  function saveLocalProfile(p){
+    try{
+      localStorage.setItem(PROF_KEY,JSON.stringify(p));
+      localStorage.setItem('kuser_registered','1');
+    }catch(e){}
   }
   function openProfileModal(mandatory){
     var p=getProfile()||{};
@@ -581,16 +614,22 @@ function renderLegalDoc(el,text){
     if(closeBtn)closeBtn.style.display=mandatory?'none':'inline-block';
     if(titleEl)titleEl.textContent=mandatory?'Create Your Profile':'My Profile';
     if(subEl)subEl.textContent=mandatory
-      ?'Please register with your Full Name and 10-digit Mobile Number to continue to the menu, place orders, and receive kitchen updates.'
+      ?'Please register once with your Full Name and 10-digit Mobile Number to continue to the menu, place orders, and receive kitchen updates.'
       :'Update your Name and Mobile Number to get personalized order alerts and exclusive kitchen notifications.';
-    if(saveBtn)saveBtn.textContent=mandatory?'Register & Continue':'Save Profile';
+    if(saveBtn){saveBtn.disabled=false;saveBtn.textContent=mandatory?'Register & Continue':'Save Profile';}
     document.getElementById('pfName').value=p.name||'';
-    document.getElementById('pfMob').value=p.mobile||'';
+    document.getElementById('pfMob').value=cleanMob10(p.mobile||'');
     document.getElementById('pfOpt').checked=p.optIn!==false;
     document.getElementById('pfStatus').textContent='';
     document.body.style.overflow=mandatory?'hidden':'';
     sheet.classList.add('open');
   }
+  var pfMobEl=document.getElementById('pfMob');
+  if(pfMobEl)pfMobEl.addEventListener('input',function(){
+    var d=cleanMob10(this.value);
+    if(d.length>10)d=d.slice(-10);
+    if(this.value!==d)this.value=d;
+  });
   var nb=document.getElementById('notifBtn');
   if(nb)nb.onclick=function(){
     if(!hasValidProfile(getProfile())){openProfileModal(true);return;}
@@ -628,35 +667,65 @@ function renderLegalDoc(el,text){
     }
   },true);
   var ps=document.getElementById('pfSaveBtn');
-  if(ps)ps.onclick=function(){
+  function submitProfile(){
+    if(!ps||ps.disabled)return;
     var nm=document.getElementById('pfName').value.trim();
-    var mb=document.getElementById('pfMob').value.replace(/\D/g,'');
-    if(mb.length===12&&mb.indexOf('91')===0)mb=mb.slice(2);
+    var mb=cleanMob10(document.getElementById('pfMob').value);
+    if(mb.length>10)mb=mb.slice(-10);
     var opt=document.getElementById('pfOpt').checked;
     var st=document.getElementById('pfStatus');
+    var sh=document.getElementById('profSheet');
+    var wasMandatory=sh&&sh.dataset.mandatory==='1';
     if(nm.length<2){st.style.color='#b42318';st.textContent='Please enter your full name (min 2 letters).';return;}
     if(!/^[6-9]\d{9}$/.test(mb)){st.style.color='#b42318';st.textContent='Enter a valid 10-digit Indian mobile number.';return;}
     ps.disabled=true;
+    ps.textContent='Saving...';
+    st.style.color='#6b5f5a';
+    st.textContent='Registering your profile...';
     api('saveCustomerProfile',[{name:nm,mobile:mb,optIn:opt}]).then(function(r){
       ps.disabled=false;
-      if(!r||!r.success){st.style.color='#b42318';st.textContent=(r&&r.message)||'Could not save profile.';return;}
-      localStorage.setItem(PROF_KEY,JSON.stringify(r.data.profile));
-      var sh=document.getElementById('profSheet');
-      var wasMandatory=sh.dataset.mandatory==='1';
-      st.style.color='#1f7a45';st.textContent='Registered! ('+r.data.profile.profileId+')';
-      loadNotifs();
-      if(wasMandatory){
-        setTimeout(function(){
-          sh.dataset.mandatory='0';
-          sh.classList.remove('open');
-          document.body.style.overflow='';
-        },500);
+      ps.textContent=wasMandatory?'Register & Continue':'Save Profile';
+      if(!r||!r.success){
+        st.style.color='#b42318';
+        st.textContent=(r&&r.message)||'Could not save profile to backend. Please try again.';
+        return;
       }
-    }).catch(function(){ps.disabled=false;st.style.color='#b42318';st.textContent='Network error. Please try again.';});
-  };
-  // Enforce mandatory profile creation on startup
-  if(!hasValidProfile(getProfile())){
+      var srv=(r.data&&r.data.profile)||{};
+      var saved={
+        name:String(srv.name||nm).trim(),
+        mobile:cleanMob10(srv.mobile||mb)||mb,
+        profileId:String(srv.profileId||''),
+        optIn:srv.optIn!==false,
+        synced:true
+      };
+      saveLocalProfile(saved);
+      applyProfileToForms(saved);
+      if(sh)sh.dataset.mandatory='0';
+      st.style.color='#1f7a45';
+      st.textContent='Registered! '+(saved.profileId?'('+saved.profileId+')':'Welcome, '+saved.name);
+      loadNotifs();
+      setTimeout(function(){
+        if(sh)sh.classList.remove('open');
+        document.body.style.overflow='';
+      },wasMandatory?450:700);
+    }).catch(function(){
+      ps.disabled=false;
+      ps.textContent=wasMandatory?'Register & Continue':'Save Profile';
+      st.style.color='#b42318';
+      st.textContent='Network error. Please check your internet and try again.';
+    });
+  }
+  if(ps)ps.onclick=submitProfile;
+  ['pfName','pfMob'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el)el.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();submitProfile();}});
+  });
+  // Enforce mandatory profile creation ONLY the 1st time (until valid profile is saved)
+  var existingProf=getProfile();
+  if(!hasValidProfile(existingProf)){
     setTimeout(function(){openProfileModal(true);},200);
+  }else{
+    applyProfileToForms(existingProf);
   }
   setTimeout(loadNotifs,1200);
   setInterval(loadNotifs,30000);

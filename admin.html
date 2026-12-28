@@ -70,6 +70,16 @@
     .auth-card h1 { font-size: 20px; margin: 10px 0 4px; }
     .auth-card p.sub { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
     .auth-form { text-align: left; }
+    .pw-wrap { position: relative; margin: 4px 0 10px; }
+    .pw-wrap input { margin: 0; padding-right: 44px; }
+    .pw-eye {
+      position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+      width: 36px; height: 34px; min-height: 34px; padding: 0; border-radius: 8px;
+      background: transparent; color: var(--muted); display: inline-flex;
+      align-items: center; justify-content: center; border: 0;
+    }
+    .pw-eye:hover { background: var(--surface-alt); color: var(--text); }
+    .pw-eye svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     #authErr { color: var(--danger); font-size: 13px; min-height: 18px; margin: 6px 0; }
 
     /* App Layout */
@@ -180,10 +190,16 @@
         <label for="auUser">Admin Username</label>
         <input id="auUser" autocomplete="username" value="admin">
         <label for="auPass" id="auPassLabel">Password</label>
-        <input id="auPass" type="password" autocomplete="current-password" placeholder="Enter password">
+        <div class="pw-wrap">
+          <input id="auPass" type="password" autocomplete="current-password" placeholder="Enter password">
+          <button type="button" class="pw-eye" data-pw-target="auPass" aria-label="Show password" title="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
         <div id="auConfirmWrap" style="display:none">
           <label for="auConfirm">Confirm Password</label>
-          <input id="auConfirm" type="password" autocomplete="new-password" placeholder="Confirm password (min 8 chars)">
+          <div class="pw-wrap">
+            <input id="auConfirm" type="password" autocomplete="new-password" placeholder="Confirm password (min 8 chars)">
+            <button type="button" class="pw-eye" data-pw-target="auConfirm" aria-label="Show password" title="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
         </div>
         <div id="authErr" role="alert"></div>
         <button id="auSubmit" style="width:100%">Sign In</button>
@@ -299,14 +315,35 @@
       $('modalClose').onclick = closeModal;
       $('modalBg').onclick = function (e) { if (e.target === $('modalBg')) closeModal(); };
 
+      function isGasEndpoint() {
+        var ep = String(window.KITCHEN_API || '');
+        return /script\.google(usercontent)?\.com/i.test(ep);
+      }
+
       function rpc(fn, args) {
-        var headers = { 'Content-Type': 'application/json' };
-        if (SESSION_TOKEN) headers['Authorization'] = 'Bearer ' + SESSION_TOKEN;
-        return fetch(window.KITCHEN_API || '/api/rpc', {
+        var ep = window.KITCHEN_API || '/api/rpc';
+        var isGas = isGasEndpoint();
+        // Google Apps Script /exec rejects CORS preflight OPTIONS caused by application/json or Authorization headers.
+        var headers = isGas
+          ? { 'Content-Type': 'text/plain;charset=utf-8' }
+          : { 'Content-Type': 'application/json' };
+        if (!isGas && SESSION_TOKEN) headers['Authorization'] = 'Bearer ' + SESSION_TOKEN;
+        return fetch(ep, {
           method: 'POST',
           headers: headers,
+          redirect: 'follow',
           body: JSON.stringify({ fn: fn, args: args || [] }),
-        }).then(function (r) { return r.json(); });
+        }).then(function (r) {
+          if (!r.ok) {
+            return r.text().then(function () {
+              throw new Error('Server HTTP ' + r.status + ' — check your API URL / deployment.');
+            });
+          }
+          return r.text().then(function (txt) {
+            try { return JSON.parse(txt); }
+            catch (e) { throw new Error('Invalid server response. Make sure Web App is deployed as "Who has access: Anyone" (/exec URL).'); }
+          });
+        });
       }
       function api(action, payload) {
         return rpc('adminApi', [SESSION_TOKEN, action, payload || {}]).then(function (r) {
@@ -332,20 +369,28 @@
         $('appShell').style.display = 'none';
         $('authScreen').style.display = 'flex';
         rpc('getPublicData', []).then(function (r) {
-          if (r.success && r.data && r.data.settings) {
+          if (r && r.success && r.data && r.data.settings) {
             STORE_SETTINGS_CACHE = r.data.settings;
             syncBrand(r.data.settings);
           }
-        });
+        }).catch(function () {});
+        if (isGasEndpoint()) {
+          NEEDS_SETUP = false;
+          $('authSetupNote').style.display = 'none';
+          $('auConfirmWrap').style.display = 'none';
+          $('auPassLabel').textContent = 'Password (ADMIN_KEY)';
+          $('auSubmit').textContent = 'Sign In';
+          return;
+        }
         api('authStatus').then(function (r) {
-          if (!r.success) return;
+          if (!r || !r.success) return;
           NEEDS_SETUP = !!r.data.needsFirstRunSetup;
           $('auUser').value = r.data.adminUser || 'admin';
           $('authSetupNote').style.display = NEEDS_SETUP ? 'block' : 'none';
           $('auConfirmWrap').style.display = NEEDS_SETUP ? 'block' : 'none';
           $('auPassLabel').textContent = NEEDS_SETUP ? 'Create Admin Password (min 8 chars)' : 'Password';
           $('auSubmit').textContent = NEEDS_SETUP ? 'Create Admin Account & Sign In' : 'Sign In';
-        });
+        }).catch(function () {});
       }
 
       $('auSubmit').onclick = function () {
@@ -358,27 +403,58 @@
           if (pw.length < 8) { $('authErr').textContent = 'Password must be at least 8 characters.'; return; }
         }
         $('auSubmit').disabled = true;
-        api(NEEDS_SETUP ? 'setupFirstAdmin' : 'loginWithCredentials', { username: u, password: pw }).then(function (r) {
+
+        var loginPromise = isGasEndpoint()
+          ? rpc('adminApi', [u + '|' + pw, 'login', {}]).then(function (r) {
+              if (r && r.success) {
+                r.data = r.data || {};
+                if (!r.data.token) r.data.token = u + '|' + pw;
+                if (!r.data.user) r.data.user = u;
+              }
+              return r;
+            })
+          : api(NEEDS_SETUP ? 'setupFirstAdmin' : 'loginWithCredentials', { username: u, password: pw });
+
+        loginPromise.then(function (r) {
           $('auSubmit').disabled = false;
-          if (!r.success) { $('authErr').textContent = r.message || 'Authentication failed.'; return; }
-          SESSION_TOKEN = r.data.token;
-          CURRENT_USER = r.data.user;
+          if (!r || !r.success) { $('authErr').textContent = (r && r.message) || 'Authentication failed.'; return; }
+          SESSION_TOKEN = (r.data && r.data.token) || (u + '|' + pw);
+          CURRENT_USER = (r.data && r.data.user) || u;
           $('auPass').value = '';
           $('auConfirm').value = '';
           enterApp();
-        }).catch(function () {
+        }).catch(function (err) {
           $('auSubmit').disabled = false;
-          $('authErr').textContent = 'Network error. Please try again.';
+          var msg = (err && err.message) ? err.message : '';
+          $('authErr').textContent = (msg && !/failed to fetch/i.test(msg))
+            ? msg
+            : 'Network/CORS error. Check your server URL, internet, or Apps Script Web App (/exec, Access: Anyone).';
         });
       };
+      var EYE_SHOW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+      var EYE_HIDE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.77 21.77 0 0 1 5.06-5.94"/><path d="M9.9 4.24A10.94 10.94 0 0 1 12 5c7 0 11 7 11 7a21.8 21.8 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+      document.addEventListener('click', function (e) {
+        var btn = e.target.closest && e.target.closest('[data-pw-target]');
+        if (!btn) return;
+        var inp = $(btn.getAttribute('data-pw-target'));
+        if (!inp) return;
+        var show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        btn.innerHTML = show ? EYE_HIDE : EYE_SHOW;
+        btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        btn.title = show ? 'Hide password' : 'Show password';
+      });
       $('auPass').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('auSubmit').click(); });
+      $('auConfirm').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('auSubmit').click(); });
 
       $('btnLogout').onclick = function () {
-        api('logout').finally(function () {
+        var done = function () {
           SESSION_TOKEN = '';
           CURRENT_USER = '';
           showAuthScreen();
-        });
+        };
+        if (isGasEndpoint()) return done();
+        api('logout').finally(done);
       };
 
       function enterApp() {
@@ -1458,7 +1534,8 @@
           };
           var un = $('sUnlock');
           if (un) un.onclick = function () {
-            openModal('Unlock Critical Settings', '<label>Re-enter Admin Password</label><input type="password" id="unPw"><button id="unGo">Unlock for 15 min</button>');
+            openModal('Unlock Critical Settings', '<label for="unPw">Re-enter Admin Password</label><div class="pw-wrap"><input type="password" id="unPw" autocomplete="current-password"><button type="button" class="pw-eye" data-pw-target="unPw" aria-label="Show password" title="Show password">' + EYE_SHOW + '</button></div><button id="unGo">Unlock for 15 min</button>');
+            $('unPw').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('unGo').click(); });
             $('unGo').onclick = function () {
               api('unlock', { password: $('unPw').value, minutes: 15 }).then(function (x) {
                 closeModal(); toast(x.message); renderSystemSettings(root);
