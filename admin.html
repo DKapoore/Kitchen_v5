@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="favicon-48.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#C73E0A">
+  <title>Kitchen Admin</title>
+  <script src="config.js" onerror="void 0"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Karla:wght@400;600;700&family=Playfair+Display+SC:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #C73E0A;
+      --primary-dark: #9f3007;
+      --secondary: #f4a259;
+      --bg: #FFF7EC;
+      --surface: #ffffff;
+      --surface-alt: #fdf3e7;
+      --text: #2a1f1b;
+      --muted: #6b5f5a;
+      --border: #eadfd9;
+      --success: #1f7a45;
+      --warning: #946200;
+      --danger: #b42318;
+      --info: #1d4ed8;
+      --radius: 14px;
+      --shadow: 0 2px 12px rgba(42,31,27,0.08);
+    }
+    * { box-sizing: border-box; scrollbar-width: none; -ms-overflow-style: none; -webkit-tap-highlight-color: transparent; }
+    *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    html, body { margin: 0; font: 14px/1.5 Karla, system-ui, sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; max-width: 100vw; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+    h1, h2, h3 { font-family: 'Playfair Display SC', Georgia, serif; margin: 0; color: var(--text); }
+    button {
+      font: inherit; border: 0; border-radius: 10px; padding: 9px 14px; min-height: 38px;
+      background: var(--primary); color: #fff; font-weight: 700; cursor: pointer;
+      transition: transform .08s, background .15s, opacity .15s;
+    }
+    button:hover { background: var(--primary-dark); }
+    button:active { transform: scale(.98); }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    button.g { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    button.g:hover { background: var(--surface-alt); }
+    button.s { background: var(--success); }
+    button.s:hover { background: #186237; }
+    button.r { background: var(--danger); }
+    button.r:hover { background: #911c13; }
+    button.sm { padding: 5px 10px; min-height: 30px; font-size: 12px; border-radius: 8px; }
+    button.link { background: transparent; color: var(--primary); padding: 4px 6px; min-height: auto; font-weight: 600; }
+    input, textarea, select {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 10px;
+      font: inherit; background: #fff; color: var(--text); margin: 4px 0 10px;
+    }
+    input[type="checkbox"] { width: auto; margin: 0 6px 0 0; }
+    textarea { min-height: 76px; resize: vertical; }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); }
+    .chk-row { display: flex; align-items: center; gap: 6px; margin: 8px 0; font-size: 13px; color: var(--text); font-weight: 600; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 960px) { .grid4 { grid-template-columns: repeat(2, 1fr); } .grid3 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 680px) { .grid2, .grid3, .grid4 { grid-template-columns: 1fr; } }
+
+    /* Auth Screen */
+    #authScreen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .auth-card { width: 100%; max-width: 400px; background: var(--surface); border-radius: 20px; box-shadow: var(--shadow); padding: 28px; border: 1px solid var(--border); text-align: center; }
+    .auth-card img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; background: var(--border); }
+    .auth-card h1 { font-size: 20px; margin: 10px 0 4px; }
+    .auth-card p.sub { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
+    .auth-form { text-align: left; }
+    #authErr { color: var(--danger); font-size: 13px; min-height: 18px; margin: 6px 0; }
+
+    /* App Layout */
+    #appShell { display: none; min-height: 100vh; }
+    .sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 250px; background: var(--surface);
+      border-right: 1px solid var(--border); overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; z-index: 30;
+      display: flex; flex-direction: column; transition: transform .22s cubic-bezier(.22,.9,.32,1); touch-action: pan-y;
+    }
+    .sb-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+    .sb-head img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; }
+    .sb-head div { min-width: 0; }
+    .sb-head b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sb-head small { color: var(--muted); font-size: 11px; }
+    .sb-sec { padding: 10px 14px 4px; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+    .nav-btn {
+      width: calc(100% - 16px); margin: 2px 8px; text-align: left; background: transparent; color: var(--text);
+      font-weight: 600; font-size: 13px; padding: 9px 12px; min-height: 36px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .nav-btn:hover { background: var(--surface-alt); color: var(--primary); }
+    .nav-btn.active { background: var(--primary); color: #fff; }
+    .nav-badge { font-size: 11px; padding: 1px 7px; border-radius: 99px; background: rgba(180,35,24,0.12); color: var(--danger); font-weight: 700; }
+    .nav-btn.active .nav-badge { background: rgba(255,255,255,0.25); color: #fff; }
+    .sb-foot { margin-top: auto; padding: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+    .backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 25; }
+
+    .main-wrap { margin-left: 250px; min-height: 100vh; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 0; z-index: 15; background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 10px 18px; display: flex; align-items: center; gap: 10px;
+    }
+    .menu-toggle { display: none; background: var(--surface-alt); color: var(--text); min-height: 36px; padding: 6px 10px; }
+    .topbar h2 { font-size: 18px; flex: 1; }
+    .content { padding: 18px; max-width: 1240px; width: 100%; }
+
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .backdrop.open { display: block; }
+      .main-wrap { margin-left: 0; }
+      .menu-toggle { display: inline-flex; }
+    }
+
+    /* Components */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; }
+    .card h3 { font-size: 15px; margin-bottom: 10px; font-family: Karla, system-ui, sans-serif; font-weight: 700; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
+    .kpi small { color: var(--muted); font-size: 12px; font-weight: 600; display: block; }
+    .kpi b { font-size: 24px; display: block; margin-top: 4px; color: var(--text); }
+    .kpi.alert b { color: var(--danger); }
+    .kpi.ok b { color: var(--success); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+    .b-ok { background: #e8f5ee; color: var(--success); }
+    .b-warn { background: #fff6e5; color: var(--warning); }
+    .b-err { background: #fdecec; color: var(--danger); }
+    .b-info { background: #e8f0fe; color: var(--info); }
+    .b-mut { background: #f2ece8; color: var(--muted); }
+    .muted { color: var(--muted); }
+    .note-box { background: #fff6e5; border: 1px solid #f4d399; border-radius: 10px; padding: 10px 12px; font-size: 12.5px; color: #5f3e00; margin: 10px 0; }
+    .err-box { background: #fdecec; border: 1px solid #f5b8b4; border-radius: 10px; padding: 10px 12px; font-size: 12.5px; color: var(--danger); margin: 10px 0; }
+    .ok-box { background: #e8f5ee; border: 1px solid #b8e1c8; border-radius: 10px; padding: 10px 12px; font-size: 12.5px; color: var(--success); margin: 10px 0; }
+
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; touch-action: pan-x pan-y; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: var(--surface-alt); white-space: nowrap; }
+    tr.overdue-row { background: #fff6f5; }
+
+    .tabs { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scroll-snap-type: x proximity; margin-bottom: 12px; padding-bottom: 2px; }
+    .tab-btn { flex: none; scroll-snap-align: start; background: #fff; color: var(--text); border: 1px solid var(--border); padding: 7px 14px; min-height: 36px; font-size: 12.5px; }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .bar-row { display: grid; grid-template-columns: 185px 1fr 48px; gap: 10px; align-items: center; margin: 8px 0; font-size: 13px; }
+    .bar-track { height: 22px; background: #f2ebe6; border-radius: 8px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 8px; transition: width .3s ease; min-width: 0; }
+
+    .tl-item { border-left: 3px solid var(--border); padding: 0 0 12px 12px; margin-left: 6px; position: relative; }
+    .tl-item::before { content: ""; position: absolute; left: -6px; top: 4px; width: 9px; height: 9px; border-radius: 50%; background: var(--primary); }
+    .tl-item small { color: var(--muted); font-size: 11.5px; }
+
+    /* Modal */
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(42,31,27,0.48); z-index: 60; align-items: center; justify-content: center; padding: 14px; touch-action: none; }
+    .modal-bg.open { display: flex; }
+    .modal { background: var(--surface); border-radius: 18px; max-width: 680px; width: 100%; max-height: 90vh; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; padding: 20px; box-shadow: 0 12px 36px rgba(0,0,0,0.22); }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+
+    #toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: var(--text); color: #fff; padding: 10px 18px; border-radius: 10px;
+      font-size: 13px; font-weight: 600; z-index: 99; display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    }
+    pre.code { background: #1e1a18; color: #f5ebe4; padding: 12px; border-radius: 10px; overflow-x: auto; font-size: 12px; white-space: pre-wrap; word-break: break-word; }
+  </style>
+</head>
+<body>
+
+  <!-- Auth / First-Run Claim Screen -->
+  <div id="authScreen">
+    <div class="auth-card">
+      <img src="assets/logo-main.png" alt="Logo" onerror="this.style.display='none'">
+      <h1 id="authBrand">Kitchen Admin</h1>
+      <p class="sub" id="authSubtitle">Sign in to manage orders &amp; menu</p>
+      <div id="authSetupNote" class="note-box" style="display:none;text-align:left">
+        <b>First-Run Admin Setup:</b> Create your admin password (stored securely as a salted scrypt hash on the server). Setting <code>ADMIN_KEY</code> in environment secrets overrides this.
+      </div>
+      <div class="auth-form">
+        <label for="auUser">Admin Username</label>
+        <input id="auUser" autocomplete="username" value="admin">
+        <label for="auPass" id="auPassLabel">Password</label>
+        <input id="auPass" type="password" autocomplete="current-password" placeholder="Enter password">
+        <div id="auConfirmWrap" style="display:none">
+          <label for="auConfirm">Confirm Password</label>
+          <input id="auConfirm" type="password" autocomplete="new-password" placeholder="Confirm password (min 8 chars)">
+        </div>
+        <div id="authErr" role="alert"></div>
+        <button id="auSubmit" style="width:100%">Sign In</button>
+      </div>
+      <p style="margin-top:16px;font-size:12px"><a href="/" style="color:var(--primary);text-decoration:none">← Back to Customer Menu</a></p>
+    </div>
+  </div>
+
+  <!-- Main Admin Shell -->
+  <div id="appShell">
+    <div class="backdrop" id="sbBackdrop"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="sb-head">
+        <img src="assets/logo-main.png" alt="" onerror="this.style.display='none'">
+        <div>
+          <b id="sbTitle">Kanchan's Khanawal</b>
+          <small>Kitchen Admin</small>
+        </div>
+      </div>
+
+      <div class="sb-sec">Core Operations</div>
+      <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+      <button class="nav-btn" data-view="orders">Orders <span class="nav-badge" id="bdgPending" style="display:none">0</span></button>
+      <button class="nav-btn" data-view="followups">Order Follow-ups <span class="nav-badge" id="bdgOverdue" style="display:none">0</span></button>
+      <button class="nav-btn" data-view="notifications">Notifications</button>
+      <button class="nav-btn" data-view="pipeline">Pipeline</button>
+      <button class="nav-btn" data-view="payments">Payments</button>
+
+      <div class="sb-sec">Integrations &amp; Growth</div>
+      <button class="nav-btn" data-view="gateways">Payment Gateways</button>
+      <button class="nav-btn" data-view="whatsapp">WhatsApp Management</button>
+      <button class="nav-btn" data-view="seo">SEO Management</button>
+
+      <div class="sb-sec">Menu &amp; Store</div>
+      <button class="nav-btn" data-view="dishes">Dishes &amp; Menu</button>
+      <button class="nav-btn" data-view="offers">Offers &amp; Combos</button>
+      <button class="nav-btn" data-view="banners">Banners</button>
+      <button class="nav-btn" data-view="areas">Delivery Areas</button>
+      <button class="nav-btn" data-view="reviews">Reviews &amp; FAQ</button>
+      <button class="nav-btn" data-view="customers">Customers</button>
+
+      <div class="sb-sec">Administration</div>
+      <button class="nav-btn" data-view="settings">System Settings</button>
+
+      <div class="sb-foot">
+        <a href="/" target="_blank" rel="noopener" style="text-decoration:none"><button class="g sm" style="width:100%">View Live Storefront</button></a>
+        <button class="r sm" id="btnLogout" style="width:100%">Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <button class="menu-toggle" id="btnMenuToggle">☰</button>
+        <h2 id="pageTitle">Dashboard</h2>
+        <span id="kitchenBadge" class="badge b-mut">Checking...</span>
+        <button class="g sm" id="btnRefresh">Refresh</button>
+      </header>
+      <main class="content" id="viewRoot"></main>
+    </div>
+  </div>
+
+  <!-- Generic Modal -->
+  <div class="modal-bg" id="modalBg">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">Details</h3>
+        <button class="g sm" id="modalClose">Close</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" role="status"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var SESSION_TOKEN = '';
+      var CURRENT_USER = '';
+      var NEEDS_SETUP = false;
+      var CURRENT_VIEW = 'dashboard';
+      var PIPELINE_STAGES = [];
+      var WA_POPUP_REF = null;
+      var WA_CONFIG_CACHE = { windowMode: 'POPUP', popupWidth: 980, popupHeight: 720, popupName: 'kitchen_wa_window', defaultCountryCode: '91' };
+      var WA_TEMPLATES_CACHE = [];
+      var STORE_SETTINGS_CACHE = {};
+
+      function $(id) { return document.getElementById(id); }
+      function esc(t) {
+        var d = document.createElement('div');
+        d.textContent = t == null ? '' : String(t);
+        return d.innerHTML;
+      }
+      function toast(msg) {
+        var t = $('toast');
+        t.textContent = msg;
+        t.style.display = 'block';
+        clearTimeout(t._h);
+        t._h = setTimeout(function () { t.style.display = 'none'; }, 3500);
+      }
+      function fmtDate(iso) {
+        if (!iso) return '—';
+        try { return new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+        catch (e) { return String(iso); }
+      }
+      function openModal(title, html) {
+        $('modalTitle').textContent = title;
+        $('modalBody').innerHTML = html;
+        $('modalBg').classList.add('open');
+      }
+      function closeModal() { $('modalBg').classList.remove('open'); }
+      $('modalClose').onclick = closeModal;
+      $('modalBg').onclick = function (e) { if (e.target === $('modalBg')) closeModal(); };
+
+      function rpc(fn, args) {
+        var headers = { 'Content-Type': 'application/json' };
+        if (SESSION_TOKEN) headers['Authorization'] = 'Bearer ' + SESSION_TOKEN;
+        return fetch(window.KITCHEN_API || '/api/rpc', {
+          method: 'POST',
+          headers: headers,
+          body: JSON.stringify({ fn: fn, args: args || [] }),
+        }).then(function (r) { return r.json(); });
+      }
+      function api(action, payload) {
+        return rpc('adminApi', [SESSION_TOKEN, action, payload || {}]).then(function (r) {
+          if (r && r.code === 'UNAUTHORIZED' && SESSION_TOKEN) {
+            SESSION_TOKEN = '';
+            showAuthScreen();
+            toast('Session expired. Please sign in again.');
+          }
+          return r;
+        });
+      }
+
+      /* ================= AUTH ================= */
+      function syncBrand(settings) {
+        var name = (settings && settings['Kitchen Name']) ? String(settings['Kitchen Name']).trim() : '';
+        var adminLabel = name ? (name + ' Kitchen Admin') : 'Kitchen Admin';
+        if ($('authBrand')) $('authBrand').textContent = adminLabel;
+        if ($('sbTitle')) $('sbTitle').textContent = name || 'Kitchen';
+        document.title = adminLabel;
+      }
+
+      function showAuthScreen() {
+        $('appShell').style.display = 'none';
+        $('authScreen').style.display = 'flex';
+        rpc('getPublicData', []).then(function (r) {
+          if (r.success && r.data && r.data.settings) {
+            STORE_SETTINGS_CACHE = r.data.settings;
+            syncBrand(r.data.settings);
+          }
+        });
+        api('authStatus').then(function (r) {
+          if (!r.success) return;
+          NEEDS_SETUP = !!r.data.needsFirstRunSetup;
+          $('auUser').value = r.data.adminUser || 'admin';
+          $('authSetupNote').style.display = NEEDS_SETUP ? 'block' : 'none';
+          $('auConfirmWrap').style.display = NEEDS_SETUP ? 'block' : 'none';
+          $('auPassLabel').textContent = NEEDS_SETUP ? 'Create Admin Password (min 8 chars)' : 'Password';
+          $('auSubmit').textContent = NEEDS_SETUP ? 'Create Admin Account & Sign In' : 'Sign In';
+        });
+      }
+
+      $('auSubmit').onclick = function () {
+        var u = $('auUser').value.trim();
+        var pw = $('auPass').value;
+        $('authErr').textContent = '';
+        if (!u || !pw) { $('authErr').textContent = 'Username and password are required.'; return; }
+        if (NEEDS_SETUP) {
+          if (pw !== $('auConfirm').value) { $('authErr').textContent = 'Passwords do not match.'; return; }
+          if (pw.length < 8) { $('authErr').textContent = 'Password must be at least 8 characters.'; return; }
+        }
+        $('auSubmit').disabled = true;
+        api(NEEDS_SETUP ? 'setupFirstAdmin' : 'loginWithCredentials', { username: u, password: pw }).then(function (r) {
+          $('auSubmit').disabled = false;
+          if (!r.success) { $('authErr').textContent = r.message || 'Authentication failed.'; return; }
+          SESSION_TOKEN = r.data.token;
+          CURRENT_USER = r.data.user;
+          $('auPass').value = '';
+          $('auConfirm').value = '';
+          enterApp();
+        }).catch(function () {
+          $('auSubmit').disabled = false;
+          $('authErr').textContent = 'Network error. Please try again.';
+        });
+      };
+      $('auPass').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('auSubmit').click(); });
+
+      $('btnLogout').onclick = function () {
+        api('logout').finally(function () {
+          SESSION_TOKEN = '';
+          CURRENT_USER = '';
+          showAuthScreen();
+        });
+      };
+
+      function enterApp() {
+        $('authScreen').style.display = 'none';
+        $('appShell').style.display = 'block';
+        rpc('getPublicData', []).then(function (r) {
+          if (r.success && r.data.settings) {
+            STORE_SETTINGS_CACHE = r.data.settings;
+            syncBrand(r.data.settings);
+          }
+        });
+        api('whatsappSettings').then(function (r) {
+          if (r.success) {
+            WA_CONFIG_CACHE = r.data.config;
+            WA_TEMPLATES_CACHE = r.data.templates || [];
+          }
+        });
+        navigate('dashboard');
+      }
+
+      /* ================= NAVIGATION ================= */
+      var VIEW_TITLES = {
+        dashboard: 'Dashboard',
+        orders: 'Orders',
+        followups: 'Order Follow-ups',
+        notifications: 'Notifications (App & WhatsApp)',
+        pipeline: 'Order Pipeline',
+        payments: 'Payments & Transactions',
+        gateways: 'Payment Gateway Settings',
+        whatsapp: 'WhatsApp Management',
+        seo: 'SEO Management',
+        dishes: 'Dishes & Menu',
+        offers: 'Offers & Combos',
+        banners: 'Banners',
+        areas: 'Delivery Areas',
+        reviews: 'Reviews & FAQ',
+        customers: 'Customers',
+        settings: 'System Settings',
+      };
+
+      function navigate(view) {
+        CURRENT_VIEW = view;
+        $('pageTitle').textContent = VIEW_TITLES[view] || view;
+        document.querySelectorAll('.nav-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-view') === view);
+        });
+        $('sidebar').classList.remove('open');
+        $('sbBackdrop').classList.remove('open');
+        renderView(view);
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(function (b) {
+        b.onclick = function () { navigate(b.getAttribute('data-view')); };
+      });
+      $('btnMenuToggle').onclick = function () {
+        $('sidebar').classList.toggle('open');
+        $('sbBackdrop').classList.toggle('open');
+      };
+      $('sbBackdrop').onclick = function () {
+        $('sidebar').classList.remove('open');
+        $('sbBackdrop').classList.remove('open');
+      };
+      $('btnRefresh').onclick = function () { renderView(CURRENT_VIEW); toast('Refreshed'); };
+
+      function updateBadges(dash) {
+        var kb = $('kitchenBadge');
+        if (dash.kitchen) {
+          kb.textContent = dash.kitchen.open ? 'Kitchen Open' : 'Kitchen Closed';
+          kb.className = 'badge ' + (dash.kitchen.open ? 'b-ok' : 'b-err');
+        }
+        var bp = $('bdgPending');
+        if (dash.pendingVerification > 0) { bp.textContent = dash.pendingVerification; bp.style.display = 'inline-block'; }
+        else bp.style.display = 'none';
+        var bo = $('bdgOverdue');
+        if (dash.overdueFollowups > 0) { bo.textContent = dash.overdueFollowups; bo.style.display = 'inline-block'; }
+        else bo.style.display = 'none';
+      }
+
+      function renderView(view) {
+        var root = $('viewRoot');
+        root.innerHTML = '<div class="card muted">Loading…</div>';
+        if (view === 'dashboard') return renderDashboard(root);
+        if (view === 'orders') return renderOrders(root);
+        if (view === 'followups') return renderFollowups(root);
+        if (view === 'notifications') return renderNotifications(root);
+        if (view === 'pipeline') return renderPipeline(root);
+        if (view === 'payments') return renderPayments(root);
+        if (view === 'gateways') return renderGateways(root);
+        if (view === 'whatsapp') return renderWhatsapp(root);
+        if (view === 'seo') return renderSeo(root);
+        if (view === 'dishes') return renderCrudSheet(root, 'DISHES', 'Dish ID', ['Dish ID', 'Name', 'Category', 'Regular Price', 'Offer Price', 'Offer Active', 'Available', 'Visible', 'Description', 'Image URL', 'Sort Order']);
+        if (view === 'offers') return renderCrudSheet(root, 'OFFERS', 'Offer ID', ['Offer ID', 'Title', 'Subtitle', 'Description', 'Discount', 'Type', 'Combo Items', 'Combo Price', 'Active', 'Image', 'Sort Order']);
+        if (view === 'banners') return renderCrudSheet(root, 'BANNERS', 'Banner ID', ['Banner ID', 'Title', 'Subtitle', 'CTA', 'Link', 'Image', 'Active', 'Sort Order']);
+        if (view === 'areas') return renderCrudSheet(root, 'DELIVERY_AREAS', 'Area ID', ['Area ID', 'City', 'Area Name', 'Delivery Charge', 'Active', 'Sort Order']);
+        if (view === 'reviews') return renderReviewsFaq(root);
+        if (view === 'customers') return renderCustomers(root);
+        if (view === 'settings') return renderSystemSettings(root);
+      }
+
+      /* ================= 1. DASHBOARD ================= */
+      function renderDashboard(root) {
+        api('dashboard').then(function (r) {
+          if (!r.success) { root.innerHTML = '<div class="err-box">' + esc(r.message) + '</div>'; return; }
+          var d = r.data;
+          updateBadges(d);
+          PIPELINE_STAGES = d.pipeline || [];
+          var maxCount = Math.max(1, ...PIPELINE_STAGES.map(function (s) { return s.count || 0; }));
+          var html = '<div class="grid4" style="margin-bottom:14px">' +
+            '<div class="kpi"><small>Today\'s Orders</small><b>' + esc(d.todayOrders) + '</b></div>' +
+            '<div class="kpi ' + (d.pendingVerification > 0 ? 'alert' : '') + '"><small>Pending Verification</small><b>' + esc(d.pendingVerification) + '</b></div>' +
+            '<div class="kpi ok"><small>Confirmed Revenue</small><b>₹' + esc(d.confirmedRevenue) + '</b></div>' +
+            '<div class="kpi ' + (d.overdueFollowups > 0 ? 'alert' : '') + '"><small>Overdue Follow-ups</small><b>' + esc(d.overdueFollowups) + '</b></div>' +
+            '</div>' +
+            '<div class="grid3" style="margin-bottom:14px">' +
+            '<div class="kpi"><small>Today\'s Follow-ups</small><b>' + esc(d.todayFollowups) + '</b></div>' +
+            '<div class="kpi"><small>Upcoming Follow-ups</small><b>' + esc(d.upcomingFollowups) + '</b></div>' +
+            '<div class="kpi"><small>OpenWA-OTP Status</small><b style="font-size:15px;margin-top:10px">' + esc(d.openwaStatus) + '</b></div>' +
+            '</div>' +
+            '<div class="grid2">' +
+            '<div class="card"><h3>Order Pipeline Snapshot</h3>' +
+            PIPELINE_STAGES.map(function (s) {
+              var pct = Math.round(((s.count || 0) / maxCount) * 100);
+              return '<div class="bar-row"><span>' + esc(s.name) + '</span><div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + esc(s.color) + '"></div></div><b>' + esc(s.count) + '</b></div>';
+            }).join('') +
+            '</div>' +
+            '<div class="card"><h3>Quick Actions</h3><div class="row" style="margin-bottom:12px">' +
+            '<button id="qaOrders">Review Orders</button>' +
+            '<button class="g" id="qaFollow">Overdue Follow-ups</button>' +
+            '<button class="g" id="qaWa">Open WhatsApp</button>' +
+            '<button class="g" id="qaSeo">Edit SEO</button>' +
+            '<button class="g" id="qaGw">Payment Gateways</button>' +
+            '</div><div class="note-box"><b>Operational Safety:</b> UPI QR display never marks an order paid. WhatsApp window opening is recorded as <i>Opened/Prepared</i> until confirmed.</div></div></div>';
+          root.innerHTML = html;
+          $('qaOrders').onclick = function () { navigate('orders'); };
+          $('qaFollow').onclick = function () { navigate('followups'); };
+          $('qaWa').onclick = function () { navigate('whatsapp'); };
+          $('qaSeo').onclick = function () { navigate('seo'); };
+          $('qaGw').onclick = function () { navigate('gateways'); };
+        });
+      }
+
+      /* ================= 2. ORDERS ================= */
+      function renderOrders(root) {
+        Promise.all([api('orders'), api('pipelineStats')]).then(function (res) {
+          var r = res[0], ps = res[1];
+          if (!r.success) { root.innerHTML = '<div class="err-box">' + esc(r.message) + '</div>'; return; }
+          var orders = r.data || [];
+          var stages = (ps.success && ps.data.stages) ? ps.data.stages : [];
+          PIPELINE_STAGES = stages;
+
+          var html = '<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px">' +
+            '<input id="ordSearch" placeholder="Search by Order ID, name or mobile…" style="max-width:300px;margin:0">' +
+            '<span class="muted">' + orders.length + ' total orders</span></div>' +
+            '<div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Amount</th><th>Payment</th><th>Stage</th><th>Actions</th></tr></thead><tbody id="ordTbody"></tbody></table></div></div>';
+          root.innerHTML = html;
+
+          function draw(list) {
+            $('ordTbody').innerHTML = list.map(function (o) {
+              var pClass = o['Payment Status'] === 'Payment Confirmed' ? 'b-ok' : o['Payment Status'] === 'Payment Verification Pending' ? 'b-warn' : 'b-mut';
+              return '<tr>' +
+                '<td><b>' + esc(o['Order ID']) + '</b><br><small class="muted">' + esc(o['Order Date']) + ' ' + esc(o['Order Time']) + '</small></td>' +
+                '<td>' + esc(o['Customer Name']) + '<br><small class="muted">' + esc(o.Mobile) + ' · ' + esc(o.Area) + '</small></td>' +
+                '<td>' + esc(o.Dish) + '</td>' +
+                '<td><b>₹' + esc(o['Final Amount']) + '</b><br><small class="muted">Del: ₹' + esc(o.Delivery) + '</small></td>' +
+                '<td><span class="badge ' + pClass + '">' + esc(o['Payment Status']) + '</span>' + (o['UPI Txn ID'] ? '<br><small class="muted">Ref: ' + esc(o['UPI Txn ID']) + '</small>' : '') + '</td>' +
+                '<td><select class="st-sel" data-id="' + esc(o['Order ID']) + '" style="margin:0;min-width:155px;padding:6px">' +
+                stages.map(function (s) { return '<option ' + (s.name === o['Order Status'] ? 'selected' : '') + '>' + esc(s.name) + '</option>'; }).join('') +
+                '</select></td>' +
+                '<td><div class="row" style="gap:4px">' +
+                (o['Payment Status'] !== 'Payment Confirmed' ? '<button class="s sm act-confirm" data-id="' + esc(o['Order ID']) + '">Verify Pay</button>' : '') +
+                (o['Payment Status'] === 'Payment Verification Pending' ? '<button class="r sm act-reject" data-id="' + esc(o['Order ID']) + '">Reject</button>' : '') +
+                '<button class="g sm act-qr" data-id="' + esc(o['Order ID']) + '">UPI QR</button>' +
+                '<button class="g sm act-tl" data-id="' + esc(o['Order ID']) + '">Timeline</button>' +
+                '<button class="g sm act-wa" data-id="' + esc(o['Order ID']) + '" data-mob="' + esc(o.Mobile) + '" data-name="' + esc(o['Customer Name']) + '" data-amt="' + esc(o['Final Amount']) + '" data-st="' + esc(o['Order Status']) + '" data-date="' + esc(o['Order Date']) + '">WA</button>' +
+                '</div></td></tr>';
+            }).join('') || '<tr><td colspan="7" class="muted">No orders found.</td></tr>';
+
+            document.querySelectorAll('.st-sel').forEach(function (sel) {
+              sel.onchange = function () {
+                api('setStatus', { orderId: sel.dataset.id, value: sel.value }).then(function (x) {
+                  toast(x.success ? 'Stage updated' : x.message);
+                });
+              };
+            });
+            document.querySelectorAll('.act-confirm').forEach(function (b) {
+              b.onclick = function () {
+                api('confirmPayment', { orderId: b.dataset.id }).then(function (x) {
+                  toast(x.success ? x.message : x.message);
+                  renderOrders(root);
+                });
+              };
+            });
+            document.querySelectorAll('.act-reject').forEach(function (b) {
+              b.onclick = function () {
+                openModal('Reject Payment — ' + b.dataset.id, '<label>Reason</label><input id="rejNote" value="Payment reference could not be verified."><button class="r" id="rejGo">Reject Payment</button>');
+                $('rejGo').onclick = function () {
+                  api('rejectPayment', { orderId: b.dataset.id, note: $('rejNote').value }).then(function (x) {
+                    closeModal(); toast(x.message); renderOrders(root);
+                  });
+                };
+              };
+            });
+            document.querySelectorAll('.act-qr').forEach(function (b) {
+              b.onclick = function () { showOrderQrModal(b.dataset.id); };
+            });
+            document.querySelectorAll('.act-tl').forEach(function (b) {
+              b.onclick = function () { openTimelineModal(b.dataset.id, function () { renderOrders(root); }); };
+            });
+            document.querySelectorAll('.act-wa').forEach(function (b) {
+              b.onclick = function () {
+                openWhatsAppQuickModal({
+                  orderId: b.dataset.id, mobile: b.dataset.mob, name: b.dataset.name,
+                  amount: b.dataset.amt, status: b.dataset.st, deliveryDate: b.dataset.date
+                });
+              };
+            });
+          }
+
+          draw(orders);
+          $('ordSearch').oninput = function () {
+            var q = this.value.trim().toLowerCase();
+            draw(orders.filter(function (o) {
+              return !q || String(o['Order ID']).toLowerCase().includes(q) || String(o['Customer Name']).toLowerCase().includes(q) || String(o.Mobile).includes(q);
+            }));
+          };
+        });
+      }
+
+      function showOrderQrModal(orderId) {
+        api('generateOrderQr', { orderId: orderId }).then(function (r) {
+          if (!r.success) return toast(r.message);
+          var d = r.data;
+          openModal('Dynamic UPI QR — ' + d.orderId,
+            '<div style="text-align:center">' +
+            (d.dataUrl ? '<img src="' + esc(d.dataUrl) + '" alt="UPI QR" style="width:220px;height:220px;border:1px solid var(--border);border-radius:12px">' : '') +
+            '<h2 style="margin:10px 0 4px">₹' + esc(d.amount) + '</h2>' +
+            '<p class="muted" style="margin:0 0 10px">UPI ID: <b>' + esc(d.upiId) + '</b></p>' +
+            '<input readonly value="' + esc(d.uri) + '" style="font-size:12px">' +
+            '<div class="row" style="justify-content:center">' +
+            '<button class="g sm" id="cpUpi">Copy UPI ID</button>' +
+            '<button class="g sm" id="cpUri">Copy Pay Link</button>' +
+            '</div>' +
+            '<div class="note-box" style="text-align:left;margin-top:12px">Displaying a UPI QR does <b>not</b> confirm payment. Only mark paid after checking bank settlement or verified webhook.</div>' +
+            '</div>');
+          $('cpUpi').onclick = function () { navigator.clipboard && navigator.clipboard.writeText(d.upiId); toast('UPI ID copied'); };
+          $('cpUri').onclick = function () { navigator.clipboard && navigator.clipboard.writeText(d.uri); toast('Payment link copied'); };
+        });
+      }
+
+      /* ================= 3. ORDER FOLLOW-UPS ================= */
+      var FU_FILTER = 'ALL';
+      function renderFollowups(root) {
+        api('followups', { filter: FU_FILTER }).then(function (r) {
+          if (!r.success) { root.innerHTML = '<div class="err-box">' + esc(r.message) + '</div>'; return; }
+          var list = r.data.followups || [];
+          var stages = r.data.stages || [];
+          PIPELINE_STAGES = stages;
+
+          root.innerHTML =
+            '<div class="card">' +
+            '<div class="tabs">' +
+            ['ALL', 'OVERDUE', 'TODAY', 'UPCOMING', 'COMPLETED'].map(function (f) {
+              return '<button class="tab-btn ' + (FU_FILTER === f ? 'active' : '') + '" data-f="' + f + '">' + f + '</button>';
+            }).join('') +
+            '</div>' +
+            '<div class="row" style="margin-bottom:10px">' +
+            '<input id="fuSearch" placeholder="Search Order ID, mobile or customer…" style="max-width:280px;margin:0">' +
+            '<select id="fuStage" style="max-width:220px;margin:0"><option value="">All Stages</option>' +
+            stages.map(function (s) { return '<option value="' + esc(s.name) + '">' + esc(s.name) + '</option>'; }).join('') +
+            '</select></div>' +
+            '<div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Current / Prev Stage</th><th>Next Follow-up</th><th>Reminder</th><th>Latest Note</th><th>Actions</th></tr></thead><tbody id="fuTbody"></tbody></table></div></div>';
+
+          document.querySelectorAll('.tab-btn').forEach(function (b) {
+            b.onclick = function () { FU_FILTER = b.dataset.f; renderFollowups(root); };
+          });
+
+          function draw(rows) {
+            $('fuTbody').innerHTML = rows.map(function (f) {
+              var rs = f['Reminder Status'];
+              var bc = rs === 'OVERDUE' ? 'b-err' : rs === 'TODAY' ? 'b-warn' : rs === 'UPCOMING' ? 'b-info' : rs === 'COMPLETED' ? 'b-ok' : 'b-mut';
+              return '<tr class="' + (rs === 'OVERDUE' ? 'overdue-row' : '') + '">' +
+                '<td><b>' + esc(f['Order ID']) + '</b><br><small class="muted">₹' + esc(f.orderAmount) + '</small></td>' +
+                '<td>' + esc(f['Customer Name']) + '<br><small class="muted">' + esc(f.Mobile) + '</small></td>' +
+                '<td><b>' + esc(f['Current Stage']) + '</b>' + (f['Previous Stage'] ? '<br><small class="muted">Prev: ' + esc(f['Previous Stage']) + '</small>' : '') + '</td>' +
+                '<td>' + esc(f['Next Followup Date'] || '—') + ' ' + esc(f['Next Followup Time'] || '') + '<br><small class="muted">Owner: ' + esc(f['Assigned Admin'] || 'admin') + '</small></td>' +
+                '<td><span class="badge ' + bc + '">' + esc(rs) + '</span></td>' +
+                '<td style="max-width:220px">' + esc(f['Internal Notes'] || '—') + '</td>' +
+                '<td><div class="row" style="gap:4px">' +
+                '<button class="sm fu-tl" data-id="' + esc(f['Order ID']) + '">Update / History</button>' +
+                '<button class="g sm fu-wa" data-id="' + esc(f['Order ID']) + '" data-mob="' + esc(f.Mobile) + '" data-name="' + esc(f['Customer Name']) + '" data-amt="' + esc(f.orderAmount) + '" data-st="' + esc(f['Current Stage']) + '" data-date="' + esc(f['Delivery Date'] || f.orderDate) + '">WA</button>' +
+                '</div></td></tr>';
+            }).join('') || '<tr><td colspan="7" class="muted">No follow-ups match this filter.</td></tr>';
+
+            document.querySelectorAll('.fu-tl').forEach(function (b) {
+              b.onclick = function () { openTimelineModal(b.dataset.id, function () { renderFollowups(root); }); };
+            });
+            document.querySelectorAll('.fu-wa').forEach(function (b) {
+              b.onclick = function () {
+                openWhatsAppQuickModal({
+                  orderId: b.dataset.id, mobile: b.dataset.mob, name: b.dataset.name,
+                  amount: b.dataset.amt, status: b.dataset.st, deliveryDate: b.dataset.date
+                });
+              };
+            });
+          }
+
+          function applyLocal() {
+            var q = $('fuSearch').value.trim().toLowerCase();
+            var st = $('fuStage').value;
+            draw(list.filter(function (f) {
+              var matchQ = !q || String(f['Order ID']).toLowerCase().includes(q) || String(f.Mobile).includes(q) || String(f['Customer Name']).toLowerCase().includes(q);
+              var matchS = !st || f['Current Stage'] === st;
+              return matchQ && matchS;
+            }));
+          }
+          $('fuSearch').oninput = applyLocal;
+          $('fuStage').onchange = applyLocal;
+          draw(list);
+        });
+      }
+
+      function openTimelineModal(orderId, onSaved) {
+        api('orderTimeline', { orderId: orderId }).then(function (r) {
+          if (!r.success) return toast(r.message);
+          var o = r.data.order, fu = r.data.followup, tl = r.data.timeline || [];
+          var stages = PIPELINE_STAGES.length ? PIPELINE_STAGES : [{ name: o['Order Status'] }];
+          openModal('Order Timeline — ' + o['Order ID'],
+            '<div style="background:var(--surface-alt);padding:10px 12px;border-radius:10px;margin-bottom:12px;font-size:13px">' +
+            '<b>' + esc(o['Customer Name']) + '</b> · ' + esc(o.Mobile) + ' · ₹' + esc(o['Final Amount']) + ' (' + esc(o['Payment Status']) + ')' +
+            '</div>' +
+            '<div class="grid2">' +
+            '<div><label>Order Stage</label><select id="tlStage">' +
+            stages.map(function (s) { return '<option ' + (s.name === fu['Current Stage'] ? 'selected' : '') + '>' + esc(s.name) + '</option>'; }).join('') +
+            '</select></div>' +
+            '<div><label>Assigned Admin</label><input id="tlAdmin" value="' + esc(fu['Assigned Admin'] || 'admin') + '"></div>' +
+            '<div><label>Next Follow-up Date</label><input id="tlDate" type="date" value="' + esc(fu['Next Followup Date'] || '') + '"></div>' +
+            '<div><label>Next Follow-up Time</label><input id="tlTime" type="time" value="' + esc(fu['Next Followup Time'] || '') + '"></div>' +
+            '</div>' +
+            '<label>Add Internal Note (appends to history, never overwrites past records)</label>' +
+            '<textarea id="tlNote" placeholder="e.g., Called customer, confirmed delivery window for 1:30 PM"></textarea>' +
+            '<div class="row"><button id="tlSave">Save Follow-up Update</button>' +
+            '<button class="g" id="tlWa">Quick WhatsApp Follow-up</button></div>' +
+            '<hr style="border:0;border-top:1px solid var(--border);margin:16px 0">' +
+            '<h3>Chronological History (' + tl.length + ')</h3><div style="margin-top:10px">' +
+            tl.map(function (ev) {
+              return '<div class="tl-item"><b>' + esc(ev['Event Type']) + '</b>' +
+                (ev['New Stage'] ? ' → <span class="badge b-info">' + esc(ev['New Stage']) + '</span>' : '') +
+                (ev['Previous Stage'] ? ' <small>(from ' + esc(ev['Previous Stage']) + ')</small>' : '') +
+                '<div style="font-size:13px">' + esc(ev.Note) + '</div>' +
+                '<small>' + esc(fmtDate(ev['Created At'])) + ' · ' + esc(ev.Channel) + ' · by ' + esc(ev.Actor) + '</small></div>';
+            }).join('') + '</div>');
+
+          $('tlSave').onclick = function () {
+            api('updateFollowup', {
+              orderId: orderId,
+              stage: $('tlStage').value,
+              assignedAdmin: $('tlAdmin').value,
+              nextFollowupDate: $('tlDate').value,
+              nextFollowupTime: $('tlTime').value,
+              note: $('tlNote').value,
+            }).then(function (res) {
+              if (!res.success) return toast(res.message);
+              toast('Timeline updated');
+              openTimelineModal(orderId, onSaved);
+              if (onSaved) onSaved();
+            });
+          };
+          $('tlWa').onclick = function () {
+            openWhatsAppQuickModal({
+              orderId: o['Order ID'], mobile: o.Mobile, name: o['Customer Name'],
+              amount: o['Final Amount'], status: $('tlStage').value, deliveryDate: o['Order Date']
+            });
+          };
+        });
+      }
+
+      /* ================= 4. PIPELINE ================= */
+      function renderPipeline(root) {
+        api('pipelineStats').then(function (r) {
+          if (!r.success) { root.innerHTML = '<div class="err-box">' + esc(r.message) + '</div>'; return; }
+          var stages = r.data.stages || [];
+          PIPELINE_STAGES = stages;
+          var maxCount = Math.max(1, ...stages.map(function (s) { return s.count || 0; }));
+          root.innerHTML =
+            '<div class="card"><h3>Visual Order Pipeline (' + esc(r.data.totalOrders) + ' orders)</h3>' +
+            stages.map(function (s) {
+              var pct = Math.round(((s.count || 0) / maxCount) * 100);
+              return '<div class="bar-row"><span><b>' + esc(s.name) + '</b></span><div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + esc(s.color) + '"></div></div><b>' + esc(s.count) + '</b></div>';
+            }).join('') + '</div>' +
+            '<div class="card"><h3>Configure Pipeline Stages</h3>' +
+            '<div class="table-wrap"><table><thead><tr><th>Order</th><th>Stage Name</th><th>Color</th><th>Active</th><th>Customer Visible</th></tr></thead><tbody id="stEditor">' +
+            stages.map(function (s, i) {
+              return '<tr><td><input type="number" class="se-ord" data-i="' + i + '" value="' + esc(s.order || i + 1) + '" style="width:65px;margin:0"></td>' +
+                '<td><input class="se-name" data-i="' + i + '" value="' + esc(s.name) + '" style="margin:0"><input type="hidden" class="se-id" data-i="' + i + '" value="' + esc(s.id) + '"></td>' +
+                '<td><input type="color" class="se-col" data-i="' + i + '" value="' + esc(s.color || '#C73E0A') + '" style="width:52px;height:36px;padding:2px;margin:0"></td>' +
+                '<td><input type="checkbox" class="se-act" data-i="' + i + '" ' + (s.active !== false ? 'checked' : '') + '></td>' +
+                '<td><input type="checkbox" class="se-vis" data-i="' + i + '" ' + (s.customerVisible !== false ? 'checked' : '') + '></td></tr>';
+            }).join('') + '</tbody></table></div>' +
+            '<div class="row" style="margin-top:12px"><button id="saveStages">Save Stages</button><button class="g" id="addStage">+ Add Stage</button></div></div>';
+
+          $('addStage').onclick = function () {
+            var i = document.querySelectorAll('.se-name').length;
+            var tr = document.createElement('tr');
+            tr.innerHTML = '<td><input type="number" class="se-ord" data-i="' + i + '" value="' + (i + 1) + '" style="width:65px;margin:0"></td>' +
+              '<td><input class="se-name" data-i="' + i + '" placeholder="New Stage Name" style="margin:0"><input type="hidden" class="se-id" data-i="' + i + '" value=""></td>' +
+              '<td><input type="color" class="se-col" data-i="' + i + '" value="#C73E0A" style="width:52px;height:36px;padding:2px;margin:0"></td>' +
+              '<td><input type="checkbox" class="se-act" data-i="' + i + '" checked></td>' +
+              '<td><input type="checkbox" class="se-vis" data-i="' + i + '" checked></td>';
+            $('stEditor').appendChild(tr);
+          };
+          $('saveStages').onclick = function () {
+            var updated = [];
+            document.querySelectorAll('.se-name').forEach(function (inp, i) {
+              var nm = inp.value.trim();
+              if (!nm) return;
+              updated.push({
+                id: document.querySelectorAll('.se-id')[i].value || nm.toLowerCase().replace(/[^a-z0-9]+/g, '_'),
+                name: nm,
+                color: document.querySelectorAll('.se-col')[i].value,
+                order: Number(document.querySelectorAll('.se-ord')[i].value) || i + 1,
+                active: document.querySelectorAll('.se-act')[i].checked,
+                customerVisible: document.querySelectorAll('.se-vis')[i].checked,
+              });
+            });
+            api('savePipelineStages', { stages: updated }).then(function (x) {
+              toast(x.success ? 'Pipeline stages saved' : x.message);
+              if (x.success) renderPipeline(root);
+            });
+          };
+        });
+      }
+
+      /* ================= 5. PAYMENTS ================= */
+      function renderPayments(root) {
+        api('paymentTransactions').then(function (r) {
+          if (!r.success) { root.innerHTML = '<div class="err-box">' + esc(r.message) + '</div>'; return; }
+          var txns = r.data.transactions || [];
+          root.innerHTML =
+            '<div class="note-box"><b>Duplicate Protection Active:</b> Every payment attempt records an idempotency key. Replayed webhook callbacks or duplicate transaction references are blocked automatically.</div>' +
+            '<div class="card"><h3>Payment Transactions (' + txns.length + ')</h3><div class="table-wrap"><table><thead><tr><th>Txn ID</th><th>Order ID</th><th>Gateway</th><th>Amount</th><th>Status</th><th>External Ref / Idempotency</th><th>Verified</th><th>Time</th></tr></thead><tbody>' +
+            txns.map(function (t) {
+              var sc = ['PAID_VERIFIED', 'PAID_MANUAL'].includes(t.Status) ? 'b-ok' : t.Status === 'VERIFICATION_PENDING' ? 'b-warn' : ['FAILED', 'REJECTED', 'DUPLICATE_BLOCKED'].includes(t.Status) ? 'b-err' : 'b-mut';
+              return '<tr><td><b>' + esc(t['Transaction ID']) + '</b></td><td>' + esc(t['Order ID']) + '</td><td>' + esc(t.Gateway) + ' (' + esc(t.Mode) + ')</td><td>₹' + esc(t.Amount) + '</td>' +
+                '<td><span class="badge ' + sc + '">' + esc(t.Status) + '</span></td>' +
+                '<td><small>Ref: ' + esc(t['External Ref'] || '—') + '<br>Key: ' + esc(t['Idempotency Key'] || '—') + '</small></td>' +
+                '<td>' + (t['Webhook Verified'] ? '<span class="badge b-ok">Webhook</span>' : esc(t['Verified By'] || '—')) + '</td>' +
+                '<td><small>' + esc(fmtDate(t['Created At'])) + '</small></td></tr>';
+            }).join('') + '</tbody></table></div></div>';
+        });
+      }
+
+      /* ================= 6. PAYMENT GATEWAYS ================= */
+      function renderGateways(root) {
+        api('paymentGateways').then(function (r) {
+          if (!r.success) { root.innerHTML = '<div class="err-box">' + esc(r.message) + '</div>'; return; }
+          var gws = r.data.gateways || [];
+          root.innerHTML =
+            '<div class="note-box"><b>Security Notice:</b> Secret keys, webhook secrets, and salt keys are write-only and stored strictly on the server (never exposed in browser JS or public responses). Configure production keys via server environment secrets or the masked inputs below.</div>' +
+            gws.map(function (g) {
+              return '<div class="card" data-gw="' + esc(g.id) + '">' +
+                '<div class="row" style="justify-content:space-between;margin-bottom:10px">' +
+                '<h3>' + esc(g.name) + '</h3>' +
+                '<div class="row"><span class="badge ' + (g.enabled ? 'b-ok' : 'b-mut') + '">' + (g.enabled ? 'Enabled' : 'Disabled') + '</span>' +
+                '<span class="badge b-info">' + esc(g.mode) + '</span></div></div>' +
+                '<div class="grid3">' +
+                '<div><label class="chk-row"><input type="checkbox" class="gw-en" ' + (g.enabled ? 'checked' : '') + '> Enable Gateway</label></div>' +
+                '<div><label>Mode</label><select class="gw-mode"><option ' + (g.mode === 'TEST' ? 'selected' : '') + '>TEST</option><option ' + (g.mode === 'LIVE' ? 'selected' : '') + '>LIVE</option></select></div>' +
+                '<div><label>Webhook URL (read-only)</label><input readonly value="' + esc(g.webhookUrl) + '"></div>' +
+                '<div><label>Public Key / App ID</label><input class="gw-pub" value="' + esc(g.publicKey || '') + '" placeholder="Public key or App ID"></div>' +
+                '<div><label>Merchant ID</label><input class="gw-mid" value="' + esc(g.merchantId || '') + '" placeholder="Merchant ID"></div>' +
+                '<div><label>API Endpoint</label><input class="gw-ep" value="' + esc(g.apiEndpoint || '') + '" placeholder="https://..."></div>' +
+                '<div><label>Secret Key (' + (g.hasSecretKey ? 'Configured ✓' : 'Not set') + ')</label><input type="password" class="gw-sec" placeholder="Leave blank to keep existing"></div>' +
+                '<div><label>Webhook Secret (' + (g.hasWebhookSecret ? 'Configured ✓' : 'Not set') + ')</label><input type="password" class="gw-whs" placeholder="Leave blank to keep existing"></div>' +
+                (g.id === 'phonepe' ? '<div><label>Salt Key (' + (g.hasSaltKey ? 'Configured ✓' : 'Not set') + ')</label><input type="password" class="gw-salt" placeholder="Leave blank to keep existing"></div>' : '<div><label>Callback URL</label><input class="gw-cb" value="' + esc(g.callbackUrl || '') + '" placeholder="Optional callback URL"></div>') +
+                '</div>' +
+                '<label>Customer Payment Instructions</label><textarea class="gw-ins">' + esc(g.instructions || '') + '</textarea>' +
+                '<button class="sm gw-save" data-id="' + esc(g.id) + '">Save ' + esc(g.name) + '</button></div>';
+            }).join('');
+
+          document.querySelectorAll('.gw-save').forEach(function (btn) {
+            btn.onclick = function () {
+              var id = btn.dataset.id;
+              var card = btn.closest('[data-gw]');
+              var payload = {
+                id: id,
+                enabled: card.querySelector('.gw-en').checked,
+                mode: card.querySelector('.gw-mode').value,
+                publicKey: card.querySelector('.gw-pub').value,
+                merchantId: card.querySelector('.gw-mid').value,
+                apiEndpoint: card.querySelector('.gw-ep').value,
+                instructions: card.querySelector('.gw-ins').value,
+                secretKey: card.querySelector('.gw-sec').value,
+                webhookSecret: card.querySelector('.gw-whs').value,
+              };
+              var cb = card.querySelector('.gw-cb');
+              if (cb) payload.callbackUrl = cb.value;
+              var salt = card.querySelector('.gw-salt');
+              if (salt) payload.saltKey = salt.value;
+              api('savePaymentGateway', payload).then(function (x) {
+                toast(x.success ? x.message : x.message);
+                if (x.success) renderGateways(root);
+              });
+            };
+          });
+        });
+      }
+
+      /* ================= 7. WHATSAPP MANAGEMENT ================= */
+      var WA_TAB = 'window';
+      function renderWhatsapp(root) {
+        api('whatsappSettings').then(function (r) {
+          if (!r.success) { root.innerHTML = '<div class="err-box">' + esc(r.message) + '</div>'; return; }
+          var cfg = r.data.config, tpls = r.data.templates || [], logs = r.data.logs || [];
+          WA_CONFIG_CACHE = cfg;
+          WA_TEMPLATES_CACHE = tpls;
+
+          var html = '<div class="tabs">' +
+            '<button class="tab-btn ' + (WA_TAB === 'window' ? 'active' : '') + '" id="waTabWin">Follow-Up Window &amp; Templates</button>' +
+            '<button class="tab-btn ' + (WA_TAB === 'openwa' ? 'active' : '') + '" id="waTabApi">OpenWA-OTP Gateway</button>' +
+            '</div>';
+
+          if (WA_TAB === 'window') {
+            html +=
+              '<div class="card"><h3>WhatsApp Follow-Up Window Control</h3>' +
+              '<p class="muted" style="margin-top:0">WhatsApp Web blocks iframe embedding. Choose Mode A (New Tab) or Mode B (Single reusable named popup <code>kitchen_wa_window</code>).</p>' +
+              '<div class="grid4">' +
+              '<div><label>Window Mode</label><select id="waMode"><option value="POPUP" ' + (cfg.windowMode === 'POPUP' ? 'selected' : '') + '>Mode B — Dedicated Popup (kitchen_wa_window)</option><option value="TAB" ' + (cfg.windowMode === 'TAB' ? 'selected' : '') + '>Mode A — New Tab</option></select></div>' +
+              '<div><label>Popup Width (px)</label><input id="waW" type="number" value="' + esc(cfg.popupWidth) + '"></div>' +
+              '<div><label>Popup Height (px)</label><input id="waH" type="number" value="' + esc(cfg.popupHeight) + '"></div>' +
+              '<div><label>Country Code</label><input id="waCC" value="' + esc(cfg.defaultCountryCode) + '"></div>' +
+              '</div>' +
+              '<div class="row"><button id="waSaveWin">Save Window Settings</button>' +
+              '<button class="g" id="waOpenRoot">Open WhatsApp Web</button>' +
+              '<button class="g" id="waFocus">Focus Popup</button>' +
+              '<button class="r" id="waClose">Close Popup</button></div></div>' +
+              '<div class="card"><div class="row" style="justify-content:space-between"><h3>Reusable Message Templates</h3><button class="sm" id="tplAdd">+ Add Template</button></div>' +
+              '<p class="muted" style="font-size:12px">Variables: <code>{{customer_name}}</code> <code>{{order_id}}</code> <code>{{order_amount}}</code> <code>{{order_status}}</code> <code>{{delivery_date}}</code> <code>{{business_name}}</code></p>' +
+              '<div class="table-wrap"><table><thead><tr><th>Name</th><th>Category</th><th>Preview</th><th>Actions</th></tr></thead><tbody>' +
+              tpls.map(function (t) {
+                return '<tr><td><b>' + esc(t.name) + '</b></td><td>' + esc(t.category) + '</td><td style="max-width:360px">' + esc(t.body) + '</td>' +
+                  '<td><button class="g sm tpl-ed" data-id="' + esc(t.id) + '">Edit</button> <button class="r sm tpl-del" data-id="' + esc(t.id) + '">Delete</button></td></tr>';
+              }).join('') + '</tbody></table></div></div>' +
+              '<div class="card"><h3>WhatsApp Activity Logs</h3><div class="table-wrap"><table><thead><tr><th>Time</th><th>Order</th><th>Mobile</th><th>Template</th><th>Status</th><th>Mode</th></tr></thead><tbody>' +
+              logs.map(function (l) {
+                var bc = l.Status === 'OPENED' ? 'b-info' : l.Status === 'GATEWAY_ACCEPTED' ? 'b-ok' : 'b-err';
+                return '<tr><td><small>' + esc(fmtDate(l['Created At'])) + '</small></td><td>' + esc(l['Order ID'] || '—') + '</td><td>' + esc(l.Mobile) + '</td><td>' + esc(l.Template) + '</td><td><span class="badge ' + bc + '">' + esc(l.Status) + '</span></td><td>' + esc(l.Mode) + '</td></tr>';
+              }).join('') + '</tbody></table></div></div>';
+          } else {
+            var sc = cfg.connectionStatus === 'ONLINE' ? 'b-ok' : cfg.connectionStatus === 'NOT_CONFIGURED' ? 'b-mut' : 'b-err';
+            html +=
+              '<div class="note-box"><b>OpenWA-OTP Integration Note:</b> Because no OpenWA-OTP repository URL was supplied, all endpoint paths and payload templates below are configurable instead of assumed. OpenWA-OTP requires a separately hosted Node/VPS/PC server over HTTPS. API keys are stored strictly on the server.</div>' +
+              '<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h3>OpenWA-OTP Gateway Configuration</h3><span class="badge ' + sc + '">' + esc(cfg.connectionStatus) + '</span></div>' +
+              '<div class="grid2">' +
+              '<div><label class="chk-row"><input type="checkbox" id="owEn" ' + (cfg.openwaEnabled ? 'checked' : '') + '> Enable OpenWA-OTP Gateway</label></div>' +
+              '<div style="font-size:12px" class="muted">TextBee SMS Fallback: <b>' + (cfg.textbeeConfigured ? 'Configured ✓' : 'Not configured') + '</b></div>' +
+              '<div><label>API Base URL</label><input id="owBase" value="' + esc(cfg.baseUrl) + '" placeholder="https://otp.yourdomain.com"></div>' +
+              '<div><label>Timeout (ms)</label><input id="owTo" type="number" value="' + esc(cfg.timeoutMs) + '"></div>' +
+              '<div><label>Send Message Endpoint Path</label><input id="owSend" value="' + esc(cfg.sendEndpoint) + '" placeholder="e.g. /api/send-message (check your repo docs)"></div>' +
+              '<div><label>Health/Status Endpoint Path</label><input id="owStat" value="' + esc(cfg.statusEndpoint) + '" placeholder="e.g. /health or /status"></div>' +
+              '<div><label>Auth Header Name</label><input id="owHdr" value="' + esc(cfg.authHeaderName) + '"></div>' +
+              '<div><label>API Key (' + (cfg.hasApiKey ? 'Configured ✓' : 'Not set') + ')</label><input id="owKey" type="password" placeholder="Leave blank to keep existing"></div>' +
+              '</div>' +
+              '<label>JSON Payload Template (<code>{{phone}}</code>, <code>{{message}}</code>)</label>' +
+              '<textarea id="owTpl" style="font-family:monospace">' + esc(cfg.payloadTemplate) + '</textarea>' +
+              '<div class="row" style="margin-bottom:12px"><button id="owSave">Save Gateway Settings</button><button class="g" id="owTest">Test Connection</button></div>' +
+              '<div style="font-size:12.5px" class="muted">Last Success: ' + esc(fmtDate(cfg.lastSuccessfulRequest)) + ' · Last Error: <span style="color:var(--danger)">' + esc(cfg.lastError || 'None') + '</span></div></div>' +
+              '<div class="card"><h3>Send Test OTP</h3><div class="row">' +
+              '<input id="owTestMob" placeholder="10-digit test mobile" style="max-width:240px;margin:0">' +
+              '<button id="owSendTestOtp">Send Test OTP</button></div><div id="owTestOut" style="margin-top:8px;font-size:13px"></div></div>';
+          }
+
+          root.innerHTML = html;
+          $('waTabWin').onclick = function () { WA_TAB = 'window'; renderWhatsapp(root); };
+          $('waTabApi').onclick = function () { WA_TAB = 'openwa'; renderWhatsapp(root); };
+
+          if (WA_TAB === 'window') {
+            $('waSaveWin').onclick = function () {
+              api('saveWhatsappSettings', {
+                windowMode: $('waMode').value, popupWidth: Number($('waW').value),
+                popupHeight: Number($('waH').value), defaultCountryCode: $('waCC').value
+              }).then(function (x) { toast(x.message); if (x.success) renderWhatsapp(root); });
+            };
+            $('waOpenRoot').onclick = function () { openWhatsAppUrl('https://web.whatsapp.com/'); };
+            $('waFocus').onclick = function () {
+              if (WA_POPUP_REF && !WA_POPUP_REF.closed) { WA_POPUP_REF.focus(); toast('Focused WhatsApp window'); }
+              else toast('No popup window is currently open.');
+            };
+            $('waClose').onclick = function () {
+              if (WA_POPUP_REF && !WA_POPUP_REF.closed) { WA_POPUP_REF.close(); WA_POPUP_REF = null; toast('WhatsApp popup closed'); }
+              else toast('No popup window is currently open.');
+            };
+            $('tplAdd').onclick = function () { editTemplateModal({ name: '', category: 'custom', body: 'Hello {{customer_name}}, regarding order {{order_id}}...' }, function () { renderWhatsapp(root); }); };
+            document.querySelectorAll('.tpl-ed').forEach(function (b) {
+              b.onclick = function () {
+                var t = tpls.find(function (x) { return x.id === b.dataset.id; });
+                if (t) editTemplateModal(t, function () { renderWhatsapp(root); });
+              };
+            });
+            document.querySelectorAll('.tpl-del').forEach(function (b) {
+              b.onclick = function () {
+                api('deleteMessageTemplate', { id: b.dataset.id }).then(function (x) { toast(x.message); renderWhatsapp(root); });
+              };
+            });
+          } else {
+            $('owSave').onclick = function () {
+              api('saveWhatsappSettings', {
+                openwaEnabled: $('owEn').checked, baseUrl: $('owBase').value,
+                timeoutMs: Number($('owTo').value), sendEndpoint: $('owSend').value,
+                statusEndpoint: $('owStat').value, authHeaderName: $('owHdr').value,
+                apiKey: $('owKey').value, payloadTemplate: $('owTpl').value
+              }).then(function (x) { toast(x.message); if (x.success) renderWhatsapp(root); });
+            };
+            $('owTest').onclick = function () {
+              api('testOpenWaConnection').then(function (x) {
+                toast(x.message || 'Done');
+                renderWhatsapp(root);
+              });
+            };
+            $('owSendTestOtp').onclick = function () {
+              $('owTestOut').textContent = 'Sending…';
+              api('sendTestOtp', { mobile: $('owTestMob').value }).then(function (x) {
+                $('owTestOut').innerHTML = x.success ? '<span style="color:var(--success)">' + esc(x.message) + '</span>' : '<span style="color:var(--danger)">' + esc(x.message) + '</span>';
+              });
+            };
+          }
+        });
+      }
+
+      function editTemplateModal(tpl, done) {
+        openModal(tpl.id ? 'Edit Template' : 'New Template',
+          '<label>Template Name</label><input id="tpN" value="' + esc(tpl.name) + '">' +
+          '<label>Category</label><input id="tpC" value="' + esc(tpl.category) + '">' +
+          '<label>Message Body</label><textarea id="tpB" style="min-height:130px">' + esc(tpl.body) + '</textarea>' +
+          '<button id="tpSave">Save Template</button>');
+        $('tpSave').onclick = function () {
+          api('saveMessageTemplate', { template: { id: tpl.id, name: $('tpN').value, category: $('tpC').value, body: $('tpB').value, active: true } }).then(function (x) {
+            if (!x.success) return toast(x.message);
+            closeModal(); toast('Template saved'); if (done) done();
+          });
+        };
+      }
+
+      function openWhatsAppUrl(url) {
+        var cfg = WA_CONFIG_CACHE || {};
+        if (cfg.windowMode === 'TAB') {
+          var a = document.createElement('a');
+          a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+          document.body.appendChild(a); a.click(); a.remove();
+          return 'TAB';
+        }
+        var w = Number(cfg.popupWidth) || 980;
+        var h = Number(cfg.popupHeight) || 720;
+        WA_POPUP_REF = window.open(url, 'kitchen_wa_window', 'width=' + w + ',height=' + h + ',resizable=yes,scrollbars=yes');
+        if (WA_POPUP_REF) WA_POPUP_REF.focus();
+        return 'POPUP';
+      }
+
+      function openWhatsAppQuickModal(ctx) {
+        var tpls = WA_TEMPLATES_CACHE || [];
+        var cc = (WA_CONFIG_CACHE && WA_CONFIG_CACHE.defaultCountryCode) || '91';
+        var biz = STORE_SETTINGS_CACHE['Kitchen Name'] || "Kanchan's Khanawal";
+        function fill(body) {
+          return String(body || '')
+            .replace(/\{\{customer_name\}\}/g, ctx.name || 'Customer')
+            .replace(/\{\{order_id\}\}/g, ctx.orderId || '')
+            .replace(/\{\{order_amount\}\}/g, ctx.amount || '')
+            .replace(/\{\{order_status\}\}/g, ctx.status || '')
+            .replace(/\{\{delivery_date\}\}/g, ctx.deliveryDate || '')
+            .replace(/\{\{business_name\}\}/g, biz);
+        }
+        openModal('WhatsApp Follow-up — ' + ctx.orderId,
+          '<p class="muted" style="margin-top:0">To: <b>' + esc(ctx.name) + '</b> (+' + esc(cc) + ' ' + esc(ctx.mobile) + ')</p>' +
+          '<label>Choose Template</label><select id="qwTpl">' +
+          tpls.map(function (t, i) { return '<option value="' + i + '">' + esc(t.name) + '</option>'; }).join('') +
+          '</select>' +
+          '<label>Message Preview</label><textarea id="qwMsg" style="min-height:130px">' + esc(tpls[0] ? fill(tpls[0].body) : '') + '</textarea>' +
+          '<div class="note-box">Opening WhatsApp prepares the message in your window — it does <b>not</b> confirm delivery. Action is logged as <i>Opened/Prepared</i>.</div>' +
+          '<div class="row"><button class="s" id="qwOpen">Open WhatsApp (' + esc((WA_CONFIG_CACHE && WA_CONFIG_CACHE.windowMode) || 'POPUP') + ')</button>' +
+          '<button class="g" id="qwCopy">Copy Message</button></div>');
+        $('qwTpl').onchange = function () {
+          var t = tpls[Number(this.value)];
+          if (t) $('qwMsg').value = fill(t.body);
+        };
+        $('qwCopy').onclick = function () {
+          navigator.clipboard && navigator.clipboard.writeText($('qwMsg').value);
+          toast('Message copied');
+        };
+        $('qwOpen').onclick = function () {
+          var msg = $('qwMsg').value;
+          var phone = cc + String(ctx.mobile || '').replace(/\D/g, '');
+          var url = 'https://web.whatsapp.com/send?phone=' + encodeURIComponent(phone) + '&text=' + encodeURIComponent(msg);
+          var mode = openWhatsAppUrl(url);
+          var tplName = (tpls[Number($('qwTpl').value)] && tpls[Number($('qwTpl').value)].name) || 'Custom';
+          api('logWhatsappFollowup', { orderId: ctx.orderId, mobile: ctx.mobile, template: tplName, mode: mode, messagePreview: msg.slice(0, 140) });
+          toast('WhatsApp opened (logged as Opened/Prepared)');
+          closeModal();
+        };
+      }
+
+      /* ================= 8. SEO MANAGEMENT ================= */
+      function renderSeo(root) {
+        api('getSeo').then(function (r) {
+          if (!r.success) { root.innerHTML = '<div class="err-box">' + esc(r.message) + '</div>'; return; }
+          var s = r.data.seo;
+          root.innerHTML =
+            '<div class="ok-box"><b>Server-Side Rendered SEO Active:</b> These tags and JSON-LD structured data are injected directly into the initial HTML response of <code>/</code> and <code>/track</code> — no duplicate meta tags.</div>' +
+            '<div class="card"><h3>Global SEO Metadata</h3><div class="grid2">' +
+            '<div><label>Meta Title</label><input id="seoTitle" value="' + esc(s.metaTitle) + '"></div>' +
+            '<div><label>Robots Meta Tag</label><select id="seoRobots"><option value="index, follow" ' + (s.robotsMeta === 'index, follow' ? 'selected' : '') + '>index, follow</option><option value="noindex, follow" ' + (s.robotsMeta === 'noindex, follow' ? 'selected' : '') + '>noindex, follow</option><option value="noindex, nofollow" ' + (s.robotsMeta === 'noindex, nofollow' ? 'selected' : '') + '>noindex, nofollow</option></select></div>' +
+            '</div>' +
+            '<label>Meta Description</label><textarea id="seoDesc">' + esc(s.metaDescription) + '</textarea>' +
+            '<div class="grid2">' +
+            '<div><label>Meta Keywords</label><input id="seoKw" value="' + esc(s.metaKeywords) + '"></div>' +
+            '<div><label>Canonical URL (optional)</label><input id="seoCan" value="' + esc(s.canonicalUrl) + '" placeholder="https://yourdomain.com"></div>' +
+            '<div><label>Open Graph Title</label><input id="seoOgT" value="' + esc(s.ogTitle) + '"></div>' +
+            '<div><label>Open Graph Image URL</label><input id="seoOgI" value="' + esc(s.ogImage) + '"></div>' +
+            '<div><label>Twitter Card</label><select id="seoTwC"><option value="summary_large_image" ' + (s.twitterCard === 'summary_large_image' ? 'selected' : '') + '>summary_large_image</option><option value="summary" ' + (s.twitterCard === 'summary' ? 'selected' : '') + '>summary</option></select></div>' +
+            '<div><label>Favicon URL</label><input id="seoFav" value="' + esc(s.faviconUrl) + '"></div>' +
+            '<div><label>Schema.org Type</label><input id="seoSt" value="' + esc(s.schemaType) + '"></div>' +
+            '<div><label>Cuisine</label><input id="seoCui" value="' + esc(s.cuisine) + '"></div>' +
+            '</div>' +
+            '<label>Open Graph Description</label><textarea id="seoOgD">' + esc(s.ogDescription) + '</textarea>' +
+            '<label>Custom JSON-LD (optional valid JSON)</label><textarea id="seoLd" style="font-family:monospace">' + esc(s.customJsonLd) + '</textarea>' +
+            '<div class="row"><button id="seoSave">Save &amp; Apply SSR SEO</button><button class="g" id="seoPrev">Preview Generated Head HTML</button></div></div>';
+
+          $('seoSave').onclick = function () {
+            api('saveSeo', { seo: {
+              metaTitle: $('seoTitle').value, robotsMeta: $('seoRobots').value, metaDescription: $('seoDesc').value,
+              metaKeywords: $('seoKw').value, canonicalUrl: $('seoCan').value, ogTitle: $('seoOgT').value,
+              ogImage: $('seoOgI').value, twitterCard: $('seoTwC').value, faviconUrl: $('seoFav').value,
+              schemaType: $('seoSt').value, cuisine: $('seoCui').value, ogDescription: $('seoOgD').value,
+              customJsonLd: $('seoLd').value
+            }}).then(function (x) { toast(x.message); });
+          };
+          $('seoPrev').onclick = function () {
+            api('seoPreview', { page: 'home' }).then(function (x) {
+              if (!x.success) return toast(x.message);
+              openModal('SSR Head Preview (Home Page)', '<pre class="code">' + esc(x.data.html) + '</pre>');
+            });
+          };
+        });
+      }
+
+      /* ================= CATALOG CRUD ================= */
+      function renderCrudSheet(root, sheet, idField, fields) {
+        api('list', { sheet: sheet }).then(function (r) {
+          if (!r.success) { root.innerHTML = '<div class="err-box">' + esc(r.message) + '</div>'; return; }
+          var rows = r.data || [];
+          var cols = fields.slice(0, 6);
+          root.innerHTML = '<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h3>' + esc(sheet) + ' (' + rows.length + ')</h3><button class="sm" id="crudAdd">+ Add New</button></div>' +
+            '<div class="table-wrap"><table><thead><tr>' + cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '<th>Actions</th></tr></thead><tbody>' +
+            rows.map(function (row) {
+              return '<tr>' + cols.map(function (c) {
+                var v = row[c];
+                if (typeof v === 'boolean') return '<td><span class="badge ' + (v ? 'b-ok' : 'b-mut') + '">' + (v ? 'Yes' : 'No') + '</span></td>';
+                return '<td>' + esc(v == null ? '' : v) + '</td>';
+              }).join('') +
+                '<td><button class="g sm cr-ed" data-id="' + esc(row[idField]) + '">Edit</button> <button class="r sm cr-del" data-id="' + esc(row[idField]) + '">Delete</button></td></tr>';
+            }).join('') + '</tbody></table></div></div>';
+
+          function openEditor(existing) {
+            var html = fields.filter(function (f) { return f !== idField; }).map(function (f) {
+              var val = existing ? existing[f] : '';
+              if (/Active|Available|Visible/.test(f)) {
+                return '<label class="chk-row"><input type="checkbox" class="cf" data-f="' + esc(f) + '" data-t="bool" ' + (val === true || val === 'TRUE' || !existing ? 'checked' : '') + '> ' + esc(f) + '</label>';
+              }
+              return '<label>' + esc(f) + '</label><input class="cf" data-f="' + esc(f) + '" value="' + esc(val == null ? '' : val) + '">';
+            }).join('') + '<button id="cfSave">Save Record</button>';
+            openModal(existing ? 'Edit ' + existing[idField] : 'Add ' + sheet, html);
+            $('cfSave').onclick = function () {
+              var obj = existing ? Object.assign({}, existing) : {};
+              document.querySelectorAll('.cf').forEach(function (el) {
+                obj[el.dataset.f] = el.dataset.t === 'bool' ? el.checked : el.value;
+              });
+              api('save', { sheet: sheet, row: obj }).then(function (x) {
+                if (!x.success) return toast(x.message);
+                closeModal(); toast('Saved'); renderCrudSheet(root, sheet, idField, fields);
+              });
+            };
+          }
+          $('crudAdd').onclick = function () { openEditor(null); };
+          document.querySelectorAll('.cr-ed').forEach(function (b) {
+            b.onclick = function () { openEditor(rows.find(function (x) { return x[idField] === b.dataset.id; })); };
+          });
+          document.querySelectorAll('.cr-del').forEach(function (b) {
+            b.onclick = function () {
+              api('delete', { sheet: sheet, id: b.dataset.id }).then(function (x) {
+                toast(x.message); renderCrudSheet(root, sheet, idField, fields);
+              });
+            };
+          });
+        });
+      }
+
+      function renderReviewsFaq(root) {
+        Promise.all([api('list', { sheet: 'REVIEWS' }), api('list', { sheet: 'FAQ' })]).then(function (res) {
+          var revs = res[0].data || [], faqs = res[1].data || [];
+          root.innerHTML =
+            '<div class="card"><h3>Customer Reviews (' + revs.length + ')</h3><div class="table-wrap"><table><thead><tr><th>Name</th><th>Rating</th><th>Review</th><th>Active</th></tr></thead><tbody>' +
+            revs.map(function (rv) { return '<tr><td><b>' + esc(rv.Name) + '</b></td><td>' + esc(rv.Rating) + '★</td><td>' + esc(rv.Review) + '</td><td>' + (rv.Active ? 'Yes' : 'No') + '</td></tr>'; }).join('') + '</tbody></table></div></div>' +
+            '<div class="card"><h3>FAQs (' + faqs.length + ')</h3><div class="table-wrap"><table><thead><tr><th>Question</th><th>Answer</th><th>Active</th></tr></thead><tbody>' +
+            faqs.map(function (fq) { return '<tr><td><b>' + esc(fq.Question) + '</b></td><td>' + esc(fq.Answer) + '</td><td>' + (fq.Active ? 'Yes' : 'No') + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+        });
+      }
+
+      function renderNotifications(root) {
+        api('notifications').then(function (r) {
+          if (!r.success) { root.innerHTML = '<div class="err-box">' + esc(r.message) + '</div>'; return; }
+          var list = r.data.notifications || [];
+          root.innerHTML =
+            '<div class="card"><h3>Send New Notification (In-App &amp; WhatsApp)</h3>' +
+            '<div class="grid2">' +
+            '<div><label>Title</label><input id="nfTitle" placeholder="e.g. Today\'s Fresh Special Thali"></div>' +
+            '<div><label>Type</label><select id="nfType"><option value="INFO">Info / Update</option><option value="OFFER">Special Offer</option><option value="ORDER">Order Alert</option><option value="ALERT">Important Notice</option></select></div>' +
+            '<div><label>Target Audience</label><select id="nfTarget"><option value="ALL">All Customers (Broadcast)</option><option value="MOBILE">Specific Customer Mobile</option></select></div>' +
+            '<div id="nfMobWrap" style="display:none"><label>Customer Mobile (10 digits)</label><input id="nfMob" placeholder="e.g. 9876543210"></div>' +
+            '</div>' +
+            '<label>Message</label><textarea id="nfMsg" placeholder="Write the notification message customers will receive…"></textarea>' +
+            '<div class="row" style="margin:8px 0 12px">' +
+            '<label class="chk-row" style="margin:0"><input type="checkbox" id="nfApp" checked> Send In-App Notification (Customer Bell)</label>' +
+            '<label class="chk-row" style="margin:0"><input type="checkbox" id="nfWa"> Send via WhatsApp (' + (r.data.openwaEnabled ? 'OpenWA-OTP Gateway' : 'Popup Window') + ')</label>' +
+            '</div>' +
+            '<button id="nfSendBtn">Send Notification</button>' +
+            '<div id="nfHint" class="note-box" style="margin-top:10px;display:none"></div></div>' +
+            '<div class="card"><h3>Sent Notifications (' + list.length + ')</h3><div class="table-wrap"><table><thead><tr><th>Title &amp; Message</th><th>Type</th><th>Target</th><th>Channels</th><th>WhatsApp Status</th><th>Sent</th><th>Action</th></tr></thead><tbody>' +
+            list.map(function (n) {
+              return '<tr><td><b>' + esc(n.Title) + '</b><br><small class="muted">' + esc(n.Message) + '</small></td>' +
+                '<td><span class="badge b-info">' + esc(n.Type) + '</span></td>' +
+                '<td>' + esc(n.Target === 'MOBILE' ? n['Target Mobile'] : 'All Users') + '</td>' +
+                '<td>' + esc(n.Channels) + '</td>' +
+                '<td><small>' + esc(n['WhatsApp Status']) + '</small></td>' +
+                '<td><small>' + esc(fmtDate(n['Created At'])) + '</small></td>' +
+                '<td><button class="r sm nf-del" data-id="' + esc(n['Notification ID']) + '">Delete</button></td></tr>';
+            }).join('') + '</tbody></table></div></div>';
+
+          $('nfTarget').onchange = function () {
+            $('nfMobWrap').style.display = this.value === 'MOBILE' ? 'block' : 'none';
+          };
+          $('nfSendBtn').onclick = function () {
+            var payload = {
+              title: $('nfTitle').value.trim(),
+              message: $('nfMsg').value.trim(),
+              type: $('nfType').value,
+              target: $('nfTarget').value,
+              targetMobile: $('nfMob').value.trim(),
+              sendApp: $('nfApp').checked,
+              sendWhatsapp: $('nfWa').checked,
+            };
+            api('sendNotification', payload).then(function (x) {
+              if (!x.success) return toast(x.message);
+              toast(x.message);
+              if (x.data && x.data.waUrl && payload.sendWhatsapp) {
+                openWhatsAppUrl(x.data.waUrl);
+              }
+              renderNotifications(root);
+            });
+          };
+          document.querySelectorAll('.nf-del').forEach(function (b) {
+            b.onclick = function () {
+              api('deleteNotification', { id: b.dataset.id }).then(function (x) {
+                toast(x.message); renderNotifications(root);
+              });
+            };
+          });
+        });
+      }
+
+      function renderCustomers(root) {
+        api('customers').then(function (r) {
+          var list = r.data || [];
+          root.innerHTML = '<div class="card"><h3>Registered Profiles &amp; Customers (' + list.length + ')</h3><div class="table-wrap"><table><thead><tr><th>Name</th><th>Mobile</th><th>Profile ID</th><th>Source</th><th>Orders</th><th>Last Order</th><th>Actions</th></tr></thead><tbody>' +
+            list.map(function (c) {
+              return '<tr><td><b>' + esc(c.Name) + '</b></td><td>' + esc(c.Mobile) + '</td><td><small>' + esc(c.profileId || '—') + '</small></td><td><span class="badge ' + (c.source === 'APP_PROFILE' ? 'b-ok' : 'b-mut') + '">' + esc(c.source || 'ORDER') + '</span></td><td>' + esc(c['Orders Count']) + '</td><td>' + esc(c['Last Order'] || '—') + '</td>' +
+                '<td><button class="g sm cu-ntf" data-mob="' + esc(c.Mobile) + '" data-name="' + esc(c.Name) + '">Notify</button></td></tr>';
+            }).join('') + '</tbody></table></div></div>';
+          document.querySelectorAll('.cu-ntf').forEach(function (b) {
+            b.onclick = function () {
+              navigate('notifications');
+              setTimeout(function () {
+                var tgt = $('nfTarget'), mw = $('nfMobWrap'), mb = $('nfMob');
+                if (tgt && mb) { tgt.value = 'MOBILE'; mw.style.display = 'block'; mb.value = b.dataset.mob; $('nfTitle').focus(); }
+              }, 200);
+            };
+          });
+        });
+      }
+
+      /* ================= 9. SYSTEM SETTINGS ================= */
+      function renderSystemSettings(root) {
+        Promise.all([api('systemSettings'), api('settings'), api('kitchen'), api('lockStatus')]).then(function (res) {
+          var sys = res[0].data || {}, list = res[1].data || [], k = res[2].data || {}, lock = res[3].data || {};
+          var map = {};
+          list.forEach(function (it) { map[it.Key] = it.Value; });
+          var stats = sys.sheetStats || {};
+
+          root.innerHTML =
+            '<div class="card"><div class="row" style="justify-content:space-between"><h3>Kitchen Operational Controls</h3><span class="badge ' + (k.status && k.status.open ? 'b-ok' : 'b-err') + '">' + esc(k.status ? k.status.message : '') + '</span></div>' +
+            '<div class="row" style="margin-top:10px">' +
+            '<button class="s sm" id="kOpen">Force Open</button>' +
+            '<button class="r sm" id="kClose">Force Close</button>' +
+            '<button class="g sm" id="kAuto">Use Scheduled Hours</button>' +
+            '<button class="g sm" id="btnExportV5">Download V5 Export ZIP</button>' +
+            '<button class="g sm" id="btnExportGuidePdf">Download Hosting &amp; APK Guide (PDF)</button>' +
+            '</div></div>' +
+            '<div class="card"><h3>General Kitchen &amp; UPI Settings</h3><div class="grid2">' +
+            '<div><label>Kitchen Name</label><input id="sName" value="' + esc(map['Kitchen Name'] || '') + '"></div>' +
+            '<div><label>Tagline</label><input id="sTag" value="' + esc(map.Tagline || '') + '"></div>' +
+            '<div><label>Delivery City</label><input id="sCity" value="' + esc(map['Delivery City'] || '') + '"></div>' +
+            '<div><label>WhatsApp Number</label><input id="sWa" value="' + esc(map['WhatsApp Number'] || '') + '"></div>' +
+            '<div><label>Contact Number</label><input id="sCon" value="' + esc(map['Contact Number'] || '') + '"></div>' +
+            '<div><label>Opening Hours</label><input id="sHrs" value="' + esc(map['Opening Hours'] || '') + '" placeholder="10:00 AM - 10:00 PM"></div>' +
+            '<div><label>Business Address</label><input id="sAddr" value="' + esc(map['Business Address'] || '') + '"></div>' +
+            '<div><label>UPI ID</label><input id="sUpi" value="' + esc(map['UPI ID'] || '') + '"></div>' +
+            '<div><label>UPI Merchant Name</label><input id="sUpiN" value="' + esc(map['UPI Name'] || '') + '"></div>' +
+            '</div>' +
+            '<div class="row">' +
+            '<button id="sSaveBasic">Save Basic Settings</button>' +
+            (lock.unlocked ? '<button class="g" id="sLock">Lock Critical Settings (' + esc(lock.minutesLeft) + 'm left)</button>' : '<button class="g" id="sUnlock">Unlock Critical Settings (UPI/Delivery)</button>') +
+            '</div></div>' +
+            '<div class="card"><h3>Footer &amp; Social Media Links</h3>' +
+            '<p class="muted" style="margin-top:0;font-size:12.5px">These links power the social icons in the side-by-side storefront footer and are included in SEO schema. Leave blank to hide an icon (WhatsApp falls back to your WhatsApp Number).</p>' +
+            '<div class="grid2">' +
+            '<div><label>Facebook Page URL</label><input id="sFb" type="url" value="' + esc(map['Facebook URL'] || '') + '" placeholder="https://facebook.com/yourpage"></div>' +
+            '<div><label>Instagram Page URL</label><input id="sIg" type="url" value="' + esc(map['Instagram URL'] || '') + '" placeholder="https://instagram.com/yourpage"></div>' +
+            '<div><label>YouTube Page URL</label><input id="sYt" type="url" value="' + esc(map['YouTube URL'] || '') + '" placeholder="https://youtube.com/@yourchannel"></div>' +
+            '<div><label>WhatsApp Custom Link (optional)</label><input id="sWaLink" type="url" value="' + esc(map['WhatsApp Link'] || '') + '" placeholder="https://wa.me/919876543210"></div>' +
+            '</div>' +
+            '<button id="sSaveSocial">Save Social Media Links</button></div>' +
+            '<div class="card"><h3>About Us, Terms &amp; Conditions &amp; Privacy Policy</h3>' +
+            '<p class="muted" style="margin-top:0;font-size:12.5px">Pre-designed formats automatically include your Kitchen Name and profile details. Use dynamic placeholders like <code>{{kitchen_name}}</code>, <code>{{city}}</code>, <code>{{address}}</code>, <code>{{delivery_area}}</code>, <code>{{whatsapp}}</code>, <code>{{opening_hours}}</code>, <code>{{email}}</code>, <code>{{year}}</code> — or write fully custom text anytime.</p>' +
+            '<div class="tabs" id="legalTabs">' +
+            '<button type="button" class="tab-btn active" data-lk="About Us">About Us</button>' +
+            '<button type="button" class="tab-btn" data-lk="Terms and Conditions">Terms &amp; Conditions</button>' +
+            '<button type="button" class="tab-btn" data-lk="Privacy Policy">Privacy Policy</button>' +
+            '</div>' +
+            '<textarea id="legalEditor" style="min-height:230px;font-family:inherit;line-height:1.5"></textarea>' +
+            '<div class="row">' +
+            '<button id="legalSave">Save Page Content</button>' +
+            '<button class="g" id="legalPreview">Preview Live Output</button>' +
+            '<button class="g" id="legalReset">Reset to Pre-Designed Format</button>' +
+            '</div></div>' +
+            '<div class="card"><h3>Database Collections (V4 + V5 Schema)</h3><div class="grid4">' +
+            Object.keys(stats).map(function (tbl) {
+              return '<div style="padding:10px;border:1px solid var(--border);border-radius:10px;font-size:12.5px"><b>' + esc(tbl) + '</b><br><span class="muted">' + esc(stats[tbl]) + ' records</span></div>';
+            }).join('') + '</div></div>';
+
+          // Wire Legal Pages tabbed editor
+          var activeLegalKey = 'About Us';
+          var legalCache = { raw: {}, rendered: {} };
+          api('getLegalPages').then(function (lr) {
+            if (!lr.success) return;
+            legalCache = lr.data;
+            if ($('legalEditor')) $('legalEditor').value = legalCache.raw[activeLegalKey] || '';
+          });
+          document.querySelectorAll('#legalTabs .tab-btn').forEach(function (tb) {
+            tb.onclick = function () {
+              // Preserve unsaved edits in local tab cache
+              legalCache.raw[activeLegalKey] = $('legalEditor').value;
+              activeLegalKey = tb.getAttribute('data-lk');
+              document.querySelectorAll('#legalTabs .tab-btn').forEach(function (x) { x.classList.toggle('active', x === tb); });
+              $('legalEditor').value = legalCache.raw[activeLegalKey] || '';
+            };
+          });
+          $('legalSave').onclick = function () {
+            var val = $('legalEditor').value;
+            api('saveSetting', { key: activeLegalKey, value: val }).then(function (x) {
+              if (x.success) legalCache.raw[activeLegalKey] = val;
+              toast(x.success ? (activeLegalKey + ' saved & updated live!') : x.message);
+            });
+          };
+          $('legalReset').onclick = function () {
+            api('resetLegalTemplate', { key: activeLegalKey }).then(function (x) {
+              if (!x.success) return toast(x.message);
+              legalCache.raw[activeLegalKey] = x.data.raw;
+              legalCache.rendered[activeLegalKey] = x.data.rendered;
+              $('legalEditor').value = x.data.raw;
+              toast(x.message);
+            });
+          };
+          $('legalPreview').onclick = function () {
+            var raw = $('legalEditor').value;
+            var kn = $('sName').value.trim() || map['Kitchen Name'] || 'Our Kitchen';
+            var ct = $('sCity').value.trim() || map['Delivery City'] || 'your city';
+            var ad = $('sAddr').value.trim() || map['Business Address'] || 'Local Cloud Kitchen';
+            var waN = $('sWa').value.trim() || map['WhatsApp Number'] || 'our WhatsApp number';
+            var cn = $('sCon').value.trim() || map['Contact Number'] || waN;
+            var hr = $('sHrs').value.trim() || map['Opening Hours'] || '10:00 AM - 10:00 PM';
+            var da = map['Delivery Area'] || 'selected local areas';
+            var em = map['Admin Email'] || 'available on request';
+            var out = raw
+              .replace(/\{\{kitchen_name\}\}/g, kn)
+              .replace(/\{\{city\}\}/g, ct)
+              .replace(/\{\{address\}\}/g, ad)
+              .replace(/\{\{delivery_area\}\}/g, da)
+              .replace(/\{\{whatsapp\}\}/g, waN)
+              .replace(/\{\{contact_number\}\}/g, cn)
+              .replace(/\{\{opening_hours\}\}/g, hr)
+              .replace(/\{\{email\}\}/g, em)
+              .replace(/\{\{year\}\}/g, String(new Date().getFullYear()));
+            openModal('Live Preview — ' + activeLegalKey, '<div style="white-space:pre-wrap;line-height:1.65;font-size:14px">' + esc(out) + '</div>');
+          };
+
+          $('kOpen').onclick = function () { api('kitchenOp', { op: 'open' }).then(function (x) { toast(x.message); renderSystemSettings(root); }); };
+          $('kClose').onclick = function () { api('kitchenOp', { op: 'close', reason: 'Closed by admin' }).then(function (x) { toast(x.message); renderSystemSettings(root); }); };
+          $('kAuto').onclick = function () { api('kitchenOp', { op: 'auto' }).then(function (x) { toast(x.message); renderSystemSettings(root); }); };
+          var expBtn = $('btnExportV5');
+          if (expBtn) expBtn.onclick = function () {
+            expBtn.disabled = true;
+            fetch('/api/admin/export-v5-zip', {
+              headers: { 'Authorization': 'Bearer ' + SESSION_TOKEN }
+            }).then(function (res) {
+              if (!res.ok) throw new Error('ZIP export is available on the Node.js V5 server.');
+              return res.blob();
+            }).then(function (blob) {
+              var a = document.createElement('a');
+              a.href = URL.createObjectURL(blob);
+              a.download = 'kitchen-pwa_V5.zip';
+              document.body.appendChild(a);
+              a.click();
+              setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+              toast('Downloading kitchen-pwa_V5.zip');
+            }).catch(function (err) {
+              toast(err && err.message ? err.message : 'ZIP export unavailable.');
+            }).finally(function () {
+              expBtn.disabled = false;
+            });
+          };
+          var pdfBtn = $('btnExportGuidePdf');
+          if (pdfBtn) pdfBtn.onclick = function () {
+            pdfBtn.disabled = true;
+            fetch('/api/admin/export-guide-pdf', {
+              headers: { 'Authorization': 'Bearer ' + SESSION_TOKEN }
+            }).then(function (res) {
+              if (!res.ok) throw new Error('PDF guide download is available on the Node.js V5 server.');
+              return res.blob();
+            }).then(function (blob) {
+              var a = document.createElement('a');
+              a.href = URL.createObjectURL(blob);
+              a.download = 'KITCHEN_V5_HOSTING_AND_APK_GUIDE.pdf';
+              document.body.appendChild(a);
+              a.click();
+              setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+              toast('Downloading KITCHEN_V5_HOSTING_AND_APK_GUIDE.pdf');
+            }).catch(function (err) {
+              toast(err && err.message ? err.message : 'PDF download unavailable.');
+            }).finally(function () {
+              pdfBtn.disabled = false;
+            });
+          };
+          $('sSaveSocial').onclick = function () {
+            api('saveSettings', { values: {
+              'Facebook URL': $('sFb').value.trim(),
+              'Instagram URL': $('sIg').value.trim(),
+              'YouTube URL': $('sYt').value.trim(),
+              'WhatsApp Link': $('sWaLink').value.trim(),
+            }}).then(function (x) {
+              toast(x.success ? 'Footer social links saved' : x.message);
+            });
+          };
+          $('sSaveBasic').onclick = function () {
+            api('saveSettings', { values: {
+              'Kitchen Name': $('sName').value.trim(),
+              Tagline: $('sTag').value.trim(),
+              'WhatsApp Number': $('sWa').value.trim(),
+              'Contact Number': $('sCon').value.trim(),
+              'Opening Hours': $('sHrs').value.trim(),
+              'Business Address': $('sAddr').value.trim(),
+            }}).then(function (x) {
+              if (!x.success) return toast(x.message);
+              syncBrand({ 'Kitchen Name': $('sName').value.trim() });
+              if (map['UPI ID'] !== $('sUpi').value || map['UPI Name'] !== $('sUpiN').value || map['Delivery City'] !== $('sCity').value) {
+                api('saveSettings', { values: { 'UPI ID': $('sUpi').value.trim(), 'UPI Name': $('sUpiN').value.trim(), 'Delivery City': $('sCity').value.trim() } }).then(function (y) {
+                  toast(y.success ? 'All settings saved & legal pages auto-updated!' : y.message);
+                });
+              } else toast('Basic settings saved & legal pages auto-updated!');
+            });
+          };
+          var un = $('sUnlock');
+          if (un) un.onclick = function () {
+            openModal('Unlock Critical Settings', '<label>Re-enter Admin Password</label><input type="password" id="unPw"><button id="unGo">Unlock for 15 min</button>');
+            $('unGo').onclick = function () {
+              api('unlock', { password: $('unPw').value, minutes: 15 }).then(function (x) {
+                closeModal(); toast(x.message); renderSystemSettings(root);
+              });
+            };
+          };
+          var lk = $('sLock');
+          if (lk) lk.onclick = function () {
+            api('lock').then(function (x) { toast(x.message); renderSystemSettings(root); });
+          };
+        });
+      }
+
+      // Touch gestures: swipe from left edge to open sidebar, swipe left to close
+      (function () {
+        var sx = 0, sy = 0, fromEdge = false;
+        document.addEventListener('touchstart', function (e) {
+          if (window.innerWidth > 900 || e.touches.length !== 1) return;
+          sx = e.touches[0].clientX; sy = e.touches[0].clientY; fromEdge = sx < 28;
+        }, { passive: true });
+        document.addEventListener('touchend', function (e) {
+          if (window.innerWidth > 900 || !e.changedTouches.length) return;
+          var dx = e.changedTouches[0].clientX - sx, dy = Math.abs(e.changedTouches[0].clientY - sy);
+          if (dy > 55) return;
+          var sb = $('sidebar'), bd = $('sbBackdrop');
+          if (!sb || !bd) return;
+          if (fromEdge && dx > 60 && !sb.classList.contains('open')) { sb.classList.add('open'); bd.classList.add('open'); }
+          else if (sb.classList.contains('open') && dx < -60) { sb.classList.remove('open'); bd.classList.remove('open'); }
+        }, { passive: true });
+      })();
+
+      // Boot
+      showAuthScreen();
+    })();
+  </script>
+</body>
+</html>
