@@ -1,6 +1,6 @@
 // Kitchen PWA V5 — Service Worker
 // Network-first for HTML shell. Never caches API calls, admin pages, or order data.
-const CACHE = 'kitchen-v5-shell-v1';
+const CACHE = 'kitchen-v5-shell-v4';
 const SHELL = ['./index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

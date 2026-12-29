@@ -40,7 +40,8 @@
       .sidebar::-webkit-scrollbar-thumb:hover, .modal::-webkit-scrollbar-thumb:hover { background: #bba598; }
       .sidebar::-webkit-scrollbar-track, .modal::-webkit-scrollbar-track { background: transparent; }
     }
-    html, body { margin: 0; font: 14px/1.5 Karla, system-ui, sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; max-width: 100vw; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+    html { min-height: 100%; overflow-y: auto; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; min-height: 100%; font: 14px/1.5 Karla, system-ui, sans-serif; background: var(--bg); color: var(--text); overflow-x: clip; -webkit-overflow-scrolling: touch; }
     h1, h2, h3 { font-family: 'Playfair Display SC', Georgia, serif; margin: 0; color: var(--text); }
     button {
       font: inherit; border: 0; border-radius: 10px; padding: 9px 14px; min-height: 38px;
@@ -97,11 +98,11 @@
     #authErr { color: var(--danger); font-size: 13px; min-height: 18px; margin: 6px 0; }
 
     /* App Layout */
-    #appShell { display: none; min-height: 100vh; }
+    #appShell { display: none; min-height: 100vh; overflow-x: clip; }
     .sidebar {
       position: fixed; top: 0; left: 0; bottom: 0; width: 250px; background: var(--surface);
-      border-right: 1px solid var(--border); overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; z-index: 30;
-      display: flex; flex-direction: column; transition: transform .22s cubic-bezier(.22,.9,.32,1); touch-action: pan-y;
+      border-right: 1px solid var(--border); overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; z-index: 30;
+      display: flex; flex-direction: column; transition: transform .22s cubic-bezier(.22,.9,.32,1);
     }
     .sb-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
     .sb-head img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; }
@@ -188,9 +189,9 @@
     .tl-item small { color: var(--muted); font-size: 11.5px; }
 
     /* Modal */
-    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(42,31,27,0.48); z-index: 60; align-items: center; justify-content: center; padding: 14px; touch-action: none; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(42,31,27,0.48); z-index: 60; align-items: center; justify-content: center; padding: 14px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
     .modal-bg.open { display: flex; }
-    .modal { background: var(--surface); border-radius: 18px; max-width: 680px; width: 100%; max-height: 90vh; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; padding: 20px; box-shadow: 0 12px 36px rgba(0,0,0,0.22); }
+    .modal { background: var(--surface); border-radius: 18px; max-width: 680px; width: 100%; max-height: 90dvh; max-height: 90vh; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 20px; box-shadow: 0 12px 36px rgba(0,0,0,0.22); }
     .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
 
     #toast {
@@ -213,19 +214,32 @@
     .rcpt-wrap { text-align: center; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin: 10px 0; }
     .rcpt-img { max-width: 100%; max-height: 380px; border-radius: 8px; border: 1px solid var(--border); background: #fff; }
 
-    /* Quick HH:MM AM/PM Clock Picker */
-    .clk-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-top: 4px; }
-    .clk-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-    .clk-readout { font-size: 20px; font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
-    .ampm-row { display: inline-flex; gap: 4px; }
-    .clk-presets { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
-    .clk-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 6px 0 4px; }
-    .clk-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
-    .clk-btn { background: #fff; color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 6px 2px; min-height: 30px; font-size: 12px; font-weight: 600; cursor: pointer; font-variant-numeric: tabular-nums; }
-    .clk-btn:hover { background: #fff0e9; border-color: var(--primary); color: var(--primary); }
-    .clk-btn.on { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .clk-fine { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--muted); }
-    .clk-fine input { width: 64px; margin: 0; padding: 5px 6px; min-height: 30px; font-size: 12px; }
+    /* Interactive Analog Timer (from DKapoore/temp) */
+    .at-panel { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-top: 6px; text-align: center; }
+    .at-sub { color: var(--muted); font-size: 12.5px; margin-bottom: 8px; }
+    .at-display { font-variant-numeric: tabular-nums; font-size: 32px; font-weight: 700; letter-spacing: 1px; color: var(--text); margin: 4px 0 12px; }
+    .at-controls { display: flex; justify-content: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .at-btn { border: 1px solid var(--border); background: #fff; color: var(--text); padding: 8px 14px; min-height: 36px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; transition: .15s; }
+    .at-btn:hover { background: #fff0e9; border-color: var(--primary); color: var(--primary); }
+    .at-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .at-clock-wrap { width: min(100%, 270px); margin: 0 auto; position: relative; touch-action: none; }
+    .at-clock-wrap svg { width: 100%; height: auto; display: block; overflow: visible; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
+    .at-face { fill: #fff; stroke: #dfd0c6; stroke-width: 2; }
+    .at-tick { stroke: #d4c1b5; stroke-width: 2; }
+    .at-tick.major { stroke: #8d7466; stroke-width: 3; }
+    .at-number { fill: #3c2f29; font-size: 15px; font-weight: 600; text-anchor: middle; dominant-baseline: middle; cursor: pointer; }
+    .at-number.selected { fill: var(--primary); font-weight: 800; }
+    .at-hand { stroke: var(--primary); stroke-width: 4; stroke-linecap: round; }
+    .at-hand-cap { fill: #fff3ec; stroke: var(--primary); stroke-width: 3; }
+    .at-center-dot { fill: var(--primary); }
+    .at-hint { color: var(--muted); font-size: 12px; margin: 10px 0 12px; }
+    .at-bottom { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; }
+    .at-ampm { min-width: 68px; }
+    .at-start { background: var(--primary); color: #fff; border-color: var(--primary); min-width: 120px; }
+    .at-start:hover { background: var(--primary-dark); color: #fff; }
+    .at-status { margin-top: 10px; min-height: 20px; color: var(--primary); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .at-note { margin-top: 6px; color: var(--muted); font-size: 11px; line-height: 1.4; }
+    @media (max-width: 420px) { .at-panel { padding: 12px; } .at-display { font-size: 26px; } .at-clock-wrap { width: min(100%, 240px); } }
   </style>
 </head>
 <body>
@@ -483,12 +497,20 @@
         try { return new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); }
         catch (e) { return String(iso); }
       }
+      var ANALOG_TIMER_ID = null;
+      function stopAnalogTimer() {
+        if (ANALOG_TIMER_ID) { clearInterval(ANALOG_TIMER_ID); ANALOG_TIMER_ID = null; }
+      }
       function openModal(title, html) {
+        stopAnalogTimer();
         $('modalTitle').textContent = title;
         $('modalBody').innerHTML = html;
         $('modalBg').classList.add('open');
       }
-      function closeModal() { $('modalBg').classList.remove('open'); }
+      function closeModal() {
+        stopAnalogTimer();
+        $('modalBg').classList.remove('open');
+      }
       $('modalClose').onclick = closeModal;
       $('modalBg').onclick = function (e) { if (e.target === $('modalBg')) closeModal(); };
 
@@ -704,6 +726,42 @@
         };
       });
 
+      function copyText(text, label) {
+        var val = String(text || '').trim();
+        if (!val) return toast('Nothing to copy');
+        var done = function () { toast((label || 'Copied') + '!'); };
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(val).then(done).catch(function () { fallbackCopy(val, done); });
+        } else {
+          fallbackCopy(val, done);
+        }
+      }
+      function fallbackCopy(val, done) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = val;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          if (done) done();
+        } catch (e) {
+          toast('Copy failed — please copy manually');
+        }
+      }
+      function locInfoOf(o) {
+        var rawUrl = o && o.locationUrl && /^https?:\/\//i.test(o.locationUrl) ? String(o.locationUrl) : '';
+        var rl = o && o['Customer Lat'], rg = o && o['Customer Lng'];
+        var hasCoords = rl !== '' && rl != null && rg !== '' && rg != null && isFinite(Number(rl)) && isFinite(Number(rg)) && Math.abs(Number(rl)) <= 90 && Math.abs(Number(rg)) <= 180;
+        var lat = hasCoords ? Number(rl).toFixed(6) : '';
+        var lng = hasCoords ? Number(rg).toFixed(6) : '';
+        var url = rawUrl || (hasCoords ? ('https://www.google.com/maps?q=' + lat + ',' + lng) : '');
+        return { lat: lat, lng: lng, url: url };
+      }
+
       function normalizeOrdersList(data) {
         if (Array.isArray(data)) return data;
         if (data && Array.isArray(data.orders)) return data.orders;
@@ -840,7 +898,11 @@
           var stages = (ps.success && ps.data.stages) ? ps.data.stages : [];
           PIPELINE_STAGES = stages;
 
-          var html = '<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px">' +
+          var pendingApprovals = orders.filter(function (o) { return o['Payment Status'] === 'Awaiting Approval'; }).length;
+          var html = (pendingApprovals > 0
+            ? '<div class="card" style="background:#fff7ed;border:1px solid #fdba74;margin-bottom:12px;padding:10px 14px"><b style="color:#9a3412">📍 ' + pendingApprovals + ' Out-of-Radius Delivery Request' + (pendingApprovals > 1 ? 's' : '') + ' Waiting for Approval</b><br><small style="color:#7c2d12">Review customer distance below and click <b>Approve Request</b> (set delivery charge) or <b>Decline</b>.</small></div>'
+            : '') +
+            '<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px">' +
             '<input id="ordSearch" placeholder="Search by Order ID, name or mobile…" style="max-width:300px;margin:0">' +
             '<span class="muted">' + orders.length + ' total orders</span></div>' +
             '<div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Amount</th><th>Payment</th><th>Stage</th><th>Actions</th></tr></thead><tbody id="ordTbody"></tbody></table></div></div>';
@@ -850,11 +912,21 @@
             $('ordTbody').innerHTML = list.map(function (o) {
               var curStage = normStage(o['Order Status']);
               var locked = isStageLocked(curStage);
-              var pClass = o['Payment Status'] === 'Payment Confirmed' ? 'b-ok' : o['Payment Status'] === 'Payment Verification Pending' ? 'b-warn' : 'b-mut';
+              var isAwaitApp = o['Payment Status'] === 'Awaiting Approval';
+              var pClass = o['Payment Status'] === 'Payment Confirmed' ? 'b-ok' : (o['Payment Status'] === 'Payment Verification Pending' || isAwaitApp) ? 'b-warn' : o['Payment Status'] === 'Declined' ? 'b-err' : 'b-mut';
               var hasProof = !!(o['Receipt URL'] || o['UPI Txn ID']);
-              return '<tr>' +
+              var loc = locInfoOf(o);
+              var distVal = o['Distance KM'] !== '' && o['Distance KM'] != null ? Number(o['Distance KM']) : null;
+              var radVal = o['Radius KM'] !== '' && o['Radius KM'] != null ? Number(o['Radius KM']) : null;
+              var outOfRad = (o['GPS Status'] === 'OUT_OF_RADIUS') || (distVal != null && radVal != null && radVal > 0 && distVal > radVal);
+              var addrLine = [o.Address, o.Landmark ? '(' + o.Landmark + ')' : ''].filter(Boolean).join(' ');
+              return '<tr' + (isAwaitApp ? ' style="background:#fffbeb"' : '') + '>' +
                 '<td><b>' + esc(o['Order ID']) + '</b><br><small class="muted">' + esc(o['Order Date']) + ' ' + esc(o['Order Time']) + '</small></td>' +
-                '<td>' + esc(o['Customer Name']) + '<br><small class="muted">' + esc(o.Mobile) + ' · ' + esc(o.Area) + '</small></td>' +
+                '<td style="max-width:250px"><b>' + esc(o['Customer Name']) + '</b><br><small class="muted">' + esc(o.Mobile) + ' · ' + esc(o.Area) + '</small>' +
+                (addrLine ? '<div style="font-size:12px;margin-top:3px;line-height:1.35;color:var(--text)" title="' + esc(addrLine) + '">' + esc(addrLine) + '</div>' : '') +
+                (distVal != null && isFinite(distVal) ? '<div style="margin-top:3px"><span class="badge ' + (outOfRad ? 'b-err' : 'b-ok') + '" style="font-size:10.5px">' + distVal.toFixed(2) + ' km' + (outOfRad ? ' · Out of Radius' : '') + '</span></div>' : '') +
+                (loc.url ? '<div style="margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap"><a href="' + esc(loc.url) + '" target="_blank" rel="noopener" style="font-size:11.5px;font-weight:700;color:var(--primary);text-decoration:none">📍 Map (' + esc(loc.lat || '') + (loc.lat && loc.lng ? ', ' : '') + esc(loc.lng || '') + ')</a><button type="button" class="g sm act-copy-loc" data-loc="' + esc(loc.url) + '" style="min-height:24px;padding:2px 7px;font-size:11px">Copy Location</button></div>' : '') +
+                '</td>' +
                 '<td>' + esc(o.Dish) + '</td>' +
                 '<td><b>₹' + esc(o['Final Amount']) + '</b><br><small class="muted">Del: ₹' + esc(o.Delivery) + '</small></td>' +
                 '<td><span class="badge ' + pClass + '">' + esc(o['Payment Status']) + '</span>' + (o['UPI Txn ID'] ? '<br><small class="muted">Ref: ' + esc(o['UPI Txn ID']) + '</small>' : '') + '</td>' +
@@ -865,8 +937,9 @@
                 '<button type="button" class="sm act-save-stage" data-id="' + esc(o['Order ID']) + '" disabled>' + (locked ? 'Locked' : 'Save') + '</button>' +
                 '</div>' + (locked ? '<small class="muted">Final stage (cannot reverse)</small>' : '<small class="muted">Forward-only · click Save</small>') + '</td>' +
                 '<td><div class="row" style="gap:4px">' +
+                (isAwaitApp ? '<button class="s sm act-app-rad" data-id="' + esc(o['Order ID']) + '" data-dist="' + esc(o['Distance KM'] || '') + '">Approve Req</button><button class="r sm act-dec-rad" data-id="' + esc(o['Order ID']) + '">Decline</button>' : '') +
                 '<button class="g sm act-rcpt" data-id="' + esc(o['Order ID']) + '">' + (hasProof ? 'Receipt' : 'View Proof') + '</button>' +
-                (o['Payment Status'] !== 'Payment Confirmed' ? '<button class="s sm act-confirm" data-id="' + esc(o['Order ID']) + '">Verify Pay</button>' : '') +
+                (!isAwaitApp && o['Payment Status'] !== 'Payment Confirmed' ? '<button class="s sm act-confirm" data-id="' + esc(o['Order ID']) + '">Verify Pay</button>' : '') +
                 (o['Payment Status'] === 'Payment Verification Pending' ? '<button class="r sm act-reject" data-id="' + esc(o['Order ID']) + '">Reject</button>' : '') +
                 '<button class="g sm act-qr" data-id="' + esc(o['Order ID']) + '">UPI QR</button>' +
                 '<button class="g sm act-tl" data-id="' + esc(o['Order ID']) + '">Timeline</button>' +
@@ -923,6 +996,39 @@
             });
             document.querySelectorAll('.act-tl').forEach(function (b) {
               b.onclick = function () { openTimelineModal(b.dataset.id, function () { renderOrders(root); }); };
+            });
+            document.querySelectorAll('.act-copy-loc').forEach(function (b) {
+              b.onclick = function () { copyText(b.dataset.loc, 'Location link copied'); };
+            });
+            document.querySelectorAll('.act-app-rad').forEach(function (b) {
+              b.onclick = function () {
+                var oid = b.dataset.id, dst = b.dataset.dist;
+                openModal('Approve Out-of-Radius — ' + oid,
+                  '<p class="muted" style="margin-top:0">Customer location' + (dst ? ' is <b>' + esc(dst) + ' km</b> from kitchen' : '') + '. Set delivery charge (₹) so customer can proceed to payment.</p>' +
+                  '<label for="appDelCh">Delivery Charge (₹)</label><input id="appDelCh" type="number" min="0" step="1" placeholder="e.g. 80">' +
+                  '<div class="row" style="margin-top:10px"><button class="g" onclick="closeModal()">Cancel</button><button class="s" id="appRadGo">Approve Order</button></div>');
+                $('appRadGo').onclick = function () {
+                  var raw = $('appDelCh').value.trim();
+                  api('approve', { orderId: oid, value: raw === '' ? null : Number(raw) }).then(function (x) {
+                    toast(x.message);
+                    if (x.success) { closeModal(); renderOrders(root); }
+                  });
+                };
+              };
+            });
+            document.querySelectorAll('.act-dec-rad').forEach(function (b) {
+              b.onclick = function () {
+                var oid = b.dataset.id;
+                openModal('Decline Request — ' + oid,
+                  '<label for="decRadNote">Reason (optional)</label><input id="decRadNote" value="Sorry, delivery is outside our service radius.">' +
+                  '<div class="row" style="margin-top:10px"><button class="g" onclick="closeModal()">Cancel</button><button class="r" id="decRadGo">Decline Order</button></div>');
+                $('decRadGo').onclick = function () {
+                  api('decline', { orderId: oid, note: $('decRadNote').value.trim() }).then(function (x) {
+                    toast(x.message);
+                    if (x.success) { closeModal(); renderOrders(root); }
+                  });
+                };
+              };
             });
             document.querySelectorAll('.act-wa').forEach(function (b) {
               b.onclick = function () {
@@ -1101,17 +1207,15 @@
           var defaultTime = fu['Next Followup Time'] || defaultNowHHMM();
           var tParts = parse24To12(defaultTime);
 
-          var hrsHtml = [1,2,3,4,5,6,7,8,9,10,11,12].map(function (h) {
-            return '<button type="button" class="clk-btn' + (h === tParts.h12 ? ' on' : '') + '" data-h="' + h + '">' + pad2(h) + '</button>';
-          }).join('');
-          var minsHtml = [0,5,10,15,20,25,30,35,40,45,50,55].map(function (m) {
-            return '<button type="button" class="clk-btn' + (m === tParts.min ? ' on' : '') + '" data-m="' + m + '">' + pad2(m) + '</button>';
-          }).join('');
-
+          var oLoc = locInfoOf(o);
+          var oAddr = [o.Address, o.Landmark ? '(' + o.Landmark + ')' : '', o.Area].filter(Boolean).join(', ');
           openModal('Order Timeline — ' + o['Order ID'],
-            '<div style="background:var(--surface-alt);padding:10px 12px;border-radius:10px;margin-bottom:12px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
+            '<div style="background:var(--surface-alt);padding:10px 12px;border-radius:10px;margin-bottom:12px;font-size:13px">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
             '<div><b>' + esc(o['Customer Name']) + '</b> · ' + esc(o.Mobile) + ' · ₹' + esc(o['Final Amount']) + ' (' + esc(o['Payment Status']) + ')</div>' +
-            '<button type="button" class="g sm" id="tlRcpt">Preview Receipt</button>' +
+            '<button type="button" class="g sm" id="tlRcpt">Preview Receipt</button></div>' +
+            (oAddr ? '<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border);font-size:12.5px"><b>Address:</b> ' + esc(oAddr) + '</div>' : '') +
+            (oLoc.url ? '<div style="margin-top:5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px"><a href="' + esc(oLoc.url) + '" target="_blank" rel="noopener" style="color:var(--primary);font-weight:700;text-decoration:none">📍 Open Location on Map' + (oLoc.lat && oLoc.lng ? ' (' + esc(oLoc.lat) + ', ' + esc(oLoc.lng) + ')' : '') + '</a><button type="button" class="g sm" id="tlCopyLoc" style="min-height:26px;padding:2px 9px;font-size:11.5px">Copy Location</button></div>' : '') +
             '</div>' +
             '<div class="grid2">' +
             '<div><label>Order Stage' + (locked ? ' (Locked)' : ' (Forward-only)') + '</label><select id="tlStage"' + (locked ? ' disabled' : '') + '>' +
@@ -1120,24 +1224,32 @@
             '<div><label>Assigned Admin</label><input id="tlAdmin" value="' + esc(fu['Assigned Admin'] || 'admin') + '"></div>' +
             '</div>' +
             '<div style="margin-top:4px"><label>Delivery / Follow-up Date (Same Day default)</label><input id="tlDate" type="date" value="' + esc(defaultDate) + '" style="max-width:210px"></div>' +
-            '<div style="margin-top:6px"><label>Quick Clock Time (HH : MM AM/PM)</label>' +
+            '<div style="margin-top:6px"><label>Analog Timer (Drag Clock Hand to Set Time)</label>' +
             '<input id="tlTime" type="hidden" value="' + esc(format12To24(tParts.h12, tParts.min, tParts.ap)) + '">' +
-            '<div class="clk-box">' +
-            '<div class="clk-top">' +
-            '<div class="clk-readout" id="clkReadout">' + pad2(tParts.h12) + ' : ' + pad2(tParts.min) + ' ' + tParts.ap + '</div>' +
-            '<div class="ampm-row">' +
-            '<button type="button" class="clk-btn' + (tParts.ap === 'AM' ? ' on' : '') + '" data-ap="AM" style="padding:6px 12px">AM</button>' +
-            '<button type="button" class="clk-btn' + (tParts.ap === 'PM' ? ' on' : '') + '" data-ap="PM" style="padding:6px 12px">PM</button>' +
-            '</div></div>' +
-            '<div class="clk-presets">' +
-            '<button type="button" class="clk-btn" data-preset="0" style="padding:4px 10px">Now</button>' +
-            '<button type="button" class="clk-btn" data-preset="30" style="padding:4px 10px">+30m</button>' +
-            '<button type="button" class="clk-btn" data-preset="60" style="padding:4px 10px">+1h</button>' +
-            '<button type="button" class="clk-btn" data-preset="120" style="padding:4px 10px">+2h</button>' +
+            '<div class="at-panel">' +
+            '<div class="at-sub">Clock hand ko drag karke time set karein</div>' +
+            '<div class="at-display" id="atDisplay">' + pad2(tParts.h12) + ':' + pad2(tParts.min) + ' ' + tParts.ap + '</div>' +
+            '<div class="at-controls">' +
+            '<button id="atHourMode" class="at-btn active" type="button">Hour</button>' +
+            '<button id="atMinuteMode" class="at-btn" type="button">Minute</button>' +
             '</div>' +
-            '<div class="clk-label">Hour (HH)</div><div class="clk-grid" id="clkHrs">' + hrsHtml + '</div>' +
-            '<div class="clk-label">Minute (MM)</div><div class="clk-grid" id="clkMins">' + minsHtml + '</div>' +
-            '<div class="clk-fine">Exact minute: <input type="number" id="clkMinExact" min="0" max="59" value="' + tParts.min + '"></div>' +
+            '<div class="at-clock-wrap">' +
+            '<svg id="atClock" viewBox="0 0 320 320" role="img" aria-label="Interactive analog time picker">' +
+            '<circle class="at-face" cx="160" cy="160" r="145"/>' +
+            '<g id="atTicks"></g>' +
+            '<g id="atNumbers"></g>' +
+            '<line id="atHand" class="at-hand" x1="160" y1="160" x2="160" y2="45"/>' +
+            '<circle class="at-hand-cap" cx="160" cy="160" r="7"/>' +
+            '<circle id="atKnob" class="at-center-dot" cx="160" cy="45" r="7"/>' +
+            '</svg></div>' +
+            '<div class="at-hint" id="atHint">Hour 1–12 select karein; selection ke baad Minute mode automatic khulega</div>' +
+            '<div class="at-bottom">' +
+            '<button id="atAmpm" class="at-btn at-ampm" type="button">' + tParts.ap + '</button>' +
+            '<button id="atStart" class="at-btn at-start" type="button">Start Timer</button>' +
+            '<button id="atReset" class="at-btn" type="button">Reset</button>' +
+            '</div>' +
+            '<div class="at-status" id="atStatus" aria-live="polite">Selected time: ' + pad2(tParts.h12) + ':' + pad2(tParts.min) + ' ' + tParts.ap + '</div>' +
+            '<div class="at-note">Timer selected time tak countdown karega. Agar selected time aaj nikal chuka hai, to next day tak countdown hoga.</div>' +
             '</div></div>' +
             '<label style="margin-top:10px">Add Internal Note (appends to history, never overwrites past records)</label>' +
             '<textarea id="tlNote" placeholder="e.g., Delivery promised at 1:30 PM today"></textarea>' +
@@ -1153,39 +1265,149 @@
                 '<small>' + esc(fmtDate(ev['Created At'])) + ' · ' + esc(ev.Channel) + ' · by ' + esc(ev.Actor) + '</small></div>';
             }).join('') + '</div>');
 
-          var selH = tParts.h12, selM = tParts.min, selAP = tParts.ap;
-          function syncClockUI() {
-            $('clkReadout').textContent = pad2(selH) + ' : ' + pad2(selM) + ' ' + selAP;
-            $('tlTime').value = format12To24(selH, selM, selAP);
-            $('clkMinExact').value = selM;
-            document.querySelectorAll('#clkHrs .clk-btn').forEach(function (b) { b.classList.toggle('on', Number(b.dataset.h) === selH); });
-            document.querySelectorAll('#clkMins .clk-btn').forEach(function (b) { b.classList.toggle('on', Number(b.dataset.m) === selM); });
-            document.querySelectorAll('.ampm-row .clk-btn').forEach(function (b) { b.classList.toggle('on', b.dataset.ap === selAP); });
-          }
-          document.querySelectorAll('#clkHrs .clk-btn').forEach(function (b) {
-            b.onclick = function () { selH = Number(b.dataset.h); syncClockUI(); };
-          });
-          document.querySelectorAll('#clkMins .clk-btn').forEach(function (b) {
-            b.onclick = function () { selM = Number(b.dataset.m); syncClockUI(); };
-          });
-          document.querySelectorAll('.ampm-row .clk-btn').forEach(function (b) {
-            b.onclick = function () { selAP = b.dataset.ap; syncClockUI(); };
-          });
-          $('clkMinExact').oninput = function () {
-            var v = Math.min(59, Math.max(0, Number(this.value) || 0));
-            selM = v; syncClockUI();
-          };
-          document.querySelectorAll('[data-preset]').forEach(function (b) {
-            b.onclick = function () {
-              var add = Number(b.dataset.preset) || 0;
-              var d = new Date(Date.now() + add * 60000);
-              var p = parse24To12(pad2(d.getHours()) + ':' + pad2(d.getMinutes()));
-              selH = p.h12; selM = p.min; selAP = p.ap;
-              $('tlDate').value = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
-              syncClockUI();
-            };
-          });
+          /* Wire Interactive Analog Timer (DKapoore/temp) */
+          (function () {
+            var NS = 'http://www.w3.org/2000/svg', cx = 160, cy = 160, radius = 115;
+            var clock = $('atClock'), ticks = $('atTicks'), numbers = $('atNumbers');
+            var hand = $('atHand'), knob = $('atKnob');
+            var display = $('atDisplay'), hint = $('atHint'), status = $('atStatus');
+            var hourBtn = $('atHourMode'), minuteBtn = $('atMinuteMode'), ampmBtn = $('atAmpm');
+            var hour = tParts.h12, minute = tParts.min, mode = 'hour', isDragging = false, targetTime = null;
+
+            function svgEl(tag, attrs, parent) {
+              var n = document.createElementNS(NS, tag);
+              Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+              parent.appendChild(n);
+              return n;
+            }
+            for (var i = 0; i < 60; i++) {
+              var a = i * Math.PI / 30 - Math.PI / 2;
+              var r1 = i % 5 === 0 ? 132 : 137;
+              var r2 = i % 5 === 0 ? 143 : 141;
+              svgEl('line', {
+                x1: cx + Math.cos(a) * r1, y1: cy + Math.sin(a) * r1,
+                x2: cx + Math.cos(a) * r2, y2: cy + Math.sin(a) * r2,
+                'class': i % 5 === 0 ? 'at-tick major' : 'at-tick'
+              }, ticks);
+            }
+            function renderNumbers() {
+              numbers.innerHTML = '';
+              for (var j = 1; j <= 12; j++) {
+                var ang = j * Math.PI / 6 - Math.PI / 2;
+                var val = mode === 'hour' ? j : j * 5;
+                var t = svgEl('text', {
+                  x: cx + Math.cos(ang) * radius,
+                  y: cy + Math.sin(ang) * radius,
+                  'class': 'at-number',
+                  'data-value': val
+                }, numbers);
+                t.textContent = val;
+              }
+            }
+            function fmt() { return pad2(hour) + ':' + pad2(minute) + ' ' + ampmBtn.textContent; }
+            function update() {
+              display.textContent = fmt();
+              $('tlTime').value = format12To24(hour, minute, ampmBtn.textContent);
+              var len = mode === 'hour' ? 90 : 115;
+              var ang = mode === 'hour'
+                ? (hour % 12) * Math.PI / 6 - Math.PI / 2
+                : (minute === 0 ? 60 : minute) * Math.PI / 30 - Math.PI / 2;
+              var x2 = cx + Math.cos(ang) * len, y2 = cy + Math.sin(ang) * len;
+              hand.setAttribute('x2', x2); hand.setAttribute('y2', y2);
+              knob.setAttribute('cx', x2); knob.setAttribute('cy', y2);
+              var activeVal = mode === 'hour' ? hour : (minute === 0 ? 60 : minute);
+              Array.prototype.forEach.call(numbers.children, function (n) {
+                n.classList.toggle('selected', Number(n.getAttribute('data-value')) === activeVal);
+              });
+              if (!ANALOG_TIMER_ID) status.textContent = 'Selected time: ' + fmt();
+            }
+            function setMode(m) {
+              mode = m;
+              renderNumbers();
+              hourBtn.classList.toggle('active', m === 'hour');
+              minuteBtn.classList.toggle('active', m === 'minute');
+              hint.textContent = m === 'hour'
+                ? 'Hour 1–12 select karein; selection ke baad Minute mode automatic khulega'
+                : 'Minute 5–60 select karein (60 = 00 minutes)';
+              update();
+            }
+            function chooseFromPoint(clientX, clientY) {
+              var rect = clock.getBoundingClientRect();
+              if (!rect.width) return;
+              var scale = 320 / rect.width;
+              var x = (clientX - rect.left) * scale - cx;
+              var y = (clientY - rect.top) * scale - cy;
+              var deg = Math.atan2(y, x) * 180 / Math.PI + 90;
+              if (deg < 0) deg += 360;
+              if (mode === 'hour') {
+                var h = Math.round(deg / 30) % 12;
+                hour = h === 0 ? 12 : h;
+              } else {
+                minute = (Math.round(deg / 30) * 5) % 60;
+              }
+              update();
+            }
+            clock.addEventListener('pointerdown', function (e) {
+              isDragging = true;
+              try { clock.setPointerCapture(e.pointerId); } catch (err) {}
+              chooseFromPoint(e.clientX, e.clientY);
+            });
+            clock.addEventListener('pointermove', function (e) {
+              if (isDragging) chooseFromPoint(e.clientX, e.clientY);
+            });
+            clock.addEventListener('pointerup', function () {
+              if (isDragging && mode === 'hour') setMode('minute');
+              isDragging = false;
+            });
+            clock.addEventListener('pointercancel', function () { isDragging = false; });
+            hourBtn.addEventListener('click', function () { setMode('hour'); });
+            minuteBtn.addEventListener('click', function () { setMode('minute'); });
+            ampmBtn.addEventListener('click', function () {
+              stopAnalogTimer();
+              ampmBtn.textContent = ampmBtn.textContent === 'AM' ? 'PM' : 'AM';
+              update();
+            });
+            numbers.addEventListener('click', function (e) {
+              var n = e.target.closest && e.target.closest('[data-value]');
+              if (!n) return;
+              var v = Number(n.getAttribute('data-value'));
+              if (mode === 'hour') { hour = v; setMode('minute'); }
+              else { minute = v % 60; update(); }
+            });
+            $('atStart').addEventListener('click', function () {
+              stopAnalogTimer();
+              var now = new Date(), target = new Date(now);
+              var h24 = hour % 12 + (ampmBtn.textContent === 'PM' ? 12 : 0);
+              target.setHours(h24, minute, 0, 0);
+              if (target <= now) target.setDate(target.getDate() + 1);
+              targetTime = target;
+              status.textContent = 'Countdown starting…';
+              ANALOG_TIMER_ID = setInterval(function () {
+                var diff = targetTime - Date.now();
+                if (diff <= 0) {
+                  stopAnalogTimer();
+                  status.textContent = 'Time reached!';
+                  display.textContent = '00:00';
+                  return;
+                }
+                var total = Math.floor(diff / 1000);
+                var hh = Math.floor(total / 3600);
+                var mm = Math.floor((total % 3600) / 60);
+                var ss = total % 60;
+                status.textContent = 'Remaining: ' + pad2(hh) + ':' + pad2(mm) + ':' + pad2(ss);
+              }, 250);
+            });
+            $('atReset').addEventListener('click', function () {
+              stopAnalogTimer();
+              hour = 12; minute = 0; ampmBtn.textContent = 'AM';
+              setMode('hour');
+              status.textContent = 'Selected time: 12:00 AM';
+            });
+            renderNumbers();
+            update();
+          })();
           $('tlRcpt').onclick = function () { showReceiptModal(orderId, function () { openTimelineModal(orderId, onSaved); if (onSaved) onSaved(); }); };
+          if ($('tlCopyLoc')) $('tlCopyLoc').onclick = function () { copyText(oLoc.url, 'Location link copied'); };
 
           $('tlSave').onclick = function () {
             api('updateFollowup', {
@@ -1827,9 +2049,9 @@
       function renderCustomers(root) {
         api('customers').then(function (r) {
           var list = r.data || [];
-          root.innerHTML = '<div class="card"><h3>Registered Profiles &amp; Customers (' + list.length + ')</h3><div class="table-wrap"><table><thead><tr><th>Name</th><th>Mobile</th><th>Profile ID</th><th>Source</th><th>Orders</th><th>Last Order</th><th>Actions</th></tr></thead><tbody>' +
+          root.innerHTML = '<div class="card"><h3>Registered Profiles &amp; Customers (' + list.length + ')</h3><div class="table-wrap"><table><thead><tr><th>Name</th><th>Mobile</th><th>Saved / Last Address</th><th>Profile ID</th><th>Source</th><th>Orders</th><th>Last Order</th><th>Actions</th></tr></thead><tbody>' +
             list.map(function (c) {
-              return '<tr><td><b>' + esc(c.Name) + '</b></td><td>' + esc(c.Mobile) + '</td><td><small>' + esc(c.profileId || '—') + '</small></td><td><span class="badge ' + (c.source === 'APP_PROFILE' ? 'b-ok' : 'b-mut') + '">' + esc(c.source || 'ORDER') + '</span></td><td>' + esc(c['Orders Count']) + '</td><td>' + esc(c['Last Order'] || '—') + '</td>' +
+              return '<tr><td><b>' + esc(c.Name) + '</b></td><td>' + esc(c.Mobile) + '</td><td style="max-width:220px"><small>' + esc(c['Last Address'] || '—') + '</small></td><td><small>' + esc(c.profileId || '—') + '</small></td><td><span class="badge ' + (c.source === 'APP_PROFILE' ? 'b-ok' : 'b-mut') + '">' + esc(c.source || 'ORDER') + '</span></td><td>' + esc(c['Orders Count']) + '</td><td>' + esc(c['Last Order'] || '—') + '</td>' +
                 '<td><button class="g sm cu-ntf" data-mob="' + esc(c.Mobile) + '" data-name="' + esc(c.Name) + '">Notify</button></td></tr>';
             }).join('') + '</tbody></table></div></div>';
           document.querySelectorAll('.cu-ntf').forEach(function (b) {
@@ -1875,6 +2097,28 @@
             '<div class="row">' +
             '<button id="sSaveBasic">Save Basic Settings</button>' +
             (lock.unlocked ? '<button class="g" id="sLock">Lock Critical Settings (' + esc(lock.minutesLeft) + 'm left)</button>' : '<button class="g" id="sUnlock">Unlock Critical Settings (UPI/Delivery)</button>') +
+            '</div></div>' +
+            '<div class="card"><h3>📍 Kitchen Location &amp; Delivery Radius Limit</h3>' +
+            '<p class="muted" style="margin-top:0;font-size:12.5px">Set your kitchen\'s exact location and maximum delivery radius (e.g. <b>15 km</b>). Orders outside this radius will be blocked or sent for your approval during checkout.</p>' +
+            ((map['Kitchen Latitude'] && map['Kitchen Longitude'])
+              ? '<div style="background:#eef6f0;border:1px solid #b7dfc1;color:#14532d;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:12.5px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span><b>Saved Kitchen Location:</b> ' + esc(map['Kitchen Latitude']) + ', ' + esc(map['Kitchen Longitude']) + (map['Kitchen Location Updated'] ? ' <small>(' + esc(fmtDate(map['Kitchen Location Updated'])) + ')</small>' : '') + '</span><span style="display:flex;gap:8px;align-items:center"><a href="https://www.google.com/maps?q=' + esc(map['Kitchen Latitude']) + ',' + esc(map['Kitchen Longitude']) + '" target="_blank" rel="noopener" style="color:#14532d;font-weight:700;text-decoration:underline">Open Map</a><button type="button" class="g sm" id="kCopyLoc" style="min-height:24px;padding:2px 8px;font-size:11px">Copy</button></span></div>'
+              : '<div style="background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:12.5px">Kitchen location is not saved yet. Save your location below to enable radius checking.</div>') +
+            '<div class="row" style="margin-bottom:8px;gap:8px"><button type="button" class="g sm" id="kUseGps">📍 Use My Current Location</button><span id="kGpsMsg" class="muted" style="font-size:12px"></span></div>' +
+            '<div style="margin-bottom:8px"><label>Paste Google Maps Link (optional — auto-fills Latitude &amp; Longitude)</label><input id="kMapLink" placeholder="https://www.google.com/maps/@18.5074,73.8077,15z"></div>' +
+            '<div class="grid2">' +
+            '<div><label>Kitchen Latitude</label><input id="kLat" value="' + esc(map['Kitchen Latitude'] || '') + '" placeholder="e.g. 18.507400"></div>' +
+            '<div><label>Kitchen Longitude</label><input id="kLng" value="' + esc(map['Kitchen Longitude'] || '') + '" placeholder="e.g. 73.807700"></div>' +
+            '<div><label>Delivery Radius Limit (KM)</label><input id="sRad" type="number" min="0.5" max="200" step="0.5" value="' + esc(map['Delivery Radius KM'] || '10') + '" placeholder="e.g. 15"></div>' +
+            '<div><label>Max GPS Accuracy (meters)</label><input id="sMaxAcc" type="number" min="10" max="5000" step="10" value="' + esc(map['Max GPS Accuracy'] || '500') + '"></div>' +
+            '</div>' +
+            '<div style="margin:8px 0 12px;display:flex;flex-direction:column;gap:8px;font-size:13px">' +
+            '<label style="display:flex;align-items:center;gap:8px;margin:0"><input type="checkbox" id="sBlockRad" style="width:auto;margin:0"' + (String(map['Block Outside Radius']).toUpperCase() === 'TRUE' ? ' checked' : '') + '> <b>Block orders outside delivery radius</b> (limit bookings to set KM around kitchen)</label>' +
+            '<label style="display:flex;align-items:center;gap:8px;margin:0"><input type="checkbox" id="sAllowReq" style="width:auto;margin:0"' + (String(map['Allow Approval Requests']).toUpperCase() === 'TRUE' ? ' checked' : '') + '> Allow outside-radius customers to <b>Request Admin Approval</b></label>' +
+            '<label style="display:flex;align-items:center;gap:8px;margin:0"><input type="checkbox" id="sReqGps" style="width:auto;margin:0"' + (String(map['Require GPS']).toUpperCase() === 'TRUE' ? ' checked' : '') + '> Require live GPS location check on every order</label>' +
+            '</div>' +
+            '<div class="row">' +
+            '<button id="sSaveLocRad">Save Location &amp; Radius Settings</button>' +
+            (!lock.unlocked ? '<button type="button" class="g" id="sUnlock2">Unlock Critical Settings First</button>' : '<span class="badge b-ok">Unlocked (' + esc(lock.minutesLeft) + 'm left)</span>') +
             '</div></div>' +
             '<div class="card"><h3>Footer &amp; Social Media Links</h3>' +
             '<p class="muted" style="margin-top:0;font-size:12.5px">These links power the social icons in the side-by-side storefront footer and are included in SEO schema. Leave blank to hide an icon (WhatsApp falls back to your WhatsApp Number).</p>' +
@@ -2034,8 +2278,54 @@
               } else toast('Basic settings saved & legal pages auto-updated!');
             });
           };
-          var un = $('sUnlock');
-          if (un) un.onclick = function () {
+          if ($('kCopyLoc')) $('kCopyLoc').onclick = function () {
+            copyText('https://www.google.com/maps?q=' + map['Kitchen Latitude'] + ',' + map['Kitchen Longitude'], 'Kitchen location copied');
+          };
+          if ($('kUseGps')) $('kUseGps').onclick = function () {
+            var b = this, msg = $('kGpsMsg');
+            if (!navigator.geolocation) { msg.textContent = 'Geolocation not supported in this browser.'; return; }
+            b.disabled = true; b.textContent = 'Getting GPS...'; msg.textContent = '';
+            navigator.geolocation.getCurrentPosition(function (pos) {
+              b.disabled = false; b.textContent = '📍 Use My Current Location';
+              $('kLat').value = pos.coords.latitude.toFixed(6);
+              $('kLng').value = pos.coords.longitude.toFixed(6);
+              $('kMapLink').value = '';
+              msg.textContent = 'Captured (±' + Math.round(pos.coords.accuracy) + 'm). Click Save Location & Radius Settings.';
+            }, function () {
+              b.disabled = false; b.textContent = '📍 Use My Current Location';
+              msg.textContent = 'Permission denied or GPS unavailable. Paste Google Maps link or enter Lat/Lng.';
+            }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+          };
+          if ($('sSaveLocRad')) $('sSaveLocRad').onclick = function () {
+            var link = $('kMapLink').value.trim();
+            var lat = $('kLat').value.trim();
+            var lng = $('kLng').value.trim();
+            var rad = Number($('sRad').value);
+            var acc = Number($('sMaxAcc').value) || 500;
+            if (!(rad >= 0.5 && rad <= 200)) return toast('Delivery radius must be between 0.5 and 200 KM.');
+            var locPromise = (link || (lat && lng))
+              ? api('saveLocation', link ? { link: link } : { lat: lat, lng: lng })
+              : Promise.resolve({ success: true });
+            locPromise.then(function (lr) {
+              if (!lr.success) return toast(lr.message);
+              return api('saveSettings', { values: {
+                'Delivery Radius KM': String(rad),
+                'Max GPS Accuracy': String(acc),
+                'Block Outside Radius': $('sBlockRad').checked ? 'TRUE' : 'FALSE',
+                'Allow Approval Requests': $('sAllowReq').checked ? 'TRUE' : 'FALSE',
+                'Require GPS': $('sReqGps').checked ? 'TRUE' : 'FALSE',
+              }}).then(function (sr) {
+                if (!sr.success) {
+                  toast(sr.message + (sr.code === 'LOCKED' ? ' Click "Unlock Critical Settings First".' : ''));
+                  return;
+                }
+                toast('Kitchen location & ' + rad + ' KM radius saved!');
+                renderSystemSettings(root);
+              });
+            });
+          };
+          var un = $('sUnlock'), un2 = $('sUnlock2');
+          function openUnlockModal() {
             openModal('Unlock Critical Settings', '<label for="unPw">Re-enter Admin Password</label><div class="pw-wrap"><input type="password" id="unPw" autocomplete="current-password"><button type="button" class="pw-eye" data-pw-target="unPw" aria-label="Show password" title="Show password">' + EYE_SHOW + '</button></div><button id="unGo">Unlock for 15 min</button>');
             $('unPw').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('unGo').click(); });
             $('unGo').onclick = function () {
@@ -2043,7 +2333,9 @@
                 closeModal(); toast(x.message); renderSystemSettings(root);
               });
             };
-          };
+          }
+          if (un) un.onclick = openUnlockModal;
+          if (un2) un2.onclick = openUnlockModal;
           var lk = $('sLock');
           if (lk) lk.onclick = function () {
             api('lock').then(function (x) { toast(x.message); renderSystemSettings(root); });

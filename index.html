@@ -10,7 +10,8 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 @media(max-width:900px){*{scrollbar-width:none;-ms-overflow-style:none}*::-webkit-scrollbar{display:none;width:0;height:0}}
 @media(min-width:901px){html,body,#dwr,.sheet>div,#notifList{scrollbar-width:thin;scrollbar-color:#d6c5ba transparent}html::-webkit-scrollbar,body::-webkit-scrollbar,#dwr::-webkit-scrollbar,.sheet>div::-webkit-scrollbar,#notifList::-webkit-scrollbar{width:8px;height:8px}html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb,#dwr::-webkit-scrollbar-thumb,.sheet>div::-webkit-scrollbar-thumb,#notifList::-webkit-scrollbar-thumb{background:#d6c5ba;border-radius:99px}html::-webkit-scrollbar-thumb:hover,body::-webkit-scrollbar-thumb:hover,#dwr::-webkit-scrollbar-thumb:hover,.sheet>div::-webkit-scrollbar-thumb:hover{background:#bba598}html::-webkit-scrollbar-track,body::-webkit-scrollbar-track,#dwr::-webkit-scrollbar-track,.sheet>div::-webkit-scrollbar-track{background:transparent}}
-html,body{overflow-x:hidden;overflow-y:auto;max-width:100vw;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}body{margin:0;font:16px/1.45 Karla,system-ui,sans-serif;background:var(--background);color:var(--text);touch-action:pan-y}
+html{min-height:100%;overflow-y:auto;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100%;font:16px/1.45 Karla,system-ui,sans-serif;background:var(--background);color:var(--text);overflow-x:clip;-webkit-overflow-scrolling:touch}
 h1,h2,h3{font-family:'Playfair Display SC',Georgia,serif;margin:0}svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 button{font:inherit;border:0;border-radius:12px;padding:11px 16px;min-height:44px;background:var(--primary);color:#fff;font-weight:700;cursor:pointer;transition:transform .1s,opacity .2s}button:active{transform:scale(.97)}button:disabled{opacity:.45;cursor:not-allowed}
 button.g{background:var(--surface);color:var(--primary);border:1px solid var(--primary)}button.ic{background:none;color:var(--text);padding:0;width:44px;border-radius:50%}
@@ -42,15 +43,35 @@ header{position:sticky;top:0;z-index:8;background:var(--surface);box-shadow:var(
 .sk{height:220px;border-radius:var(--radius);background:linear-gradient(90deg,#eee,#f8f8f8,#eee);background-size:200%;animation:s 1.2s infinite}@keyframes s{to{background-position:-200%}}
 .empty{text-align:center;color:var(--muted);padding:40px 12px}
 .pg{display:none;padding:12px}.pg.on{display:block}.box{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:12px}
-#dwr{position:fixed;top:0;bottom:0;right:0;width:280px;max-width:86vw;background:var(--surface);z-index:12;transform:translateX(100%);transition:transform .2s;padding:14px 10px;box-shadow:var(--shadow);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}#dwr.open{transform:none}
+#dwr{position:fixed;top:0;bottom:0;right:0;width:280px;max-width:86vw;background:var(--surface);z-index:12;transform:translateX(100%);transition:transform .2s;padding:14px 10px;box-shadow:var(--shadow);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}#dwr.open{transform:none}
 #dwr button.nb{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;color:var(--text);border-radius:12px;padding:12px;font-weight:600}#dwr button.nb:hover{background:#C73E0A14}
 #ovl{position:fixed;inset:0;background:#0006;z-index:11;display:none}#ovl.open{display:block}
-.sheet{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:20;touch-action:none}.sheet.open{display:flex}.sheet>div{background:var(--surface);width:100%;max-width:520px;max-height:94vh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;border-radius:22px 22px 0 0;padding:18px;animation:up .25s}
+.sheet{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:20;overflow-y:auto;-webkit-overflow-scrolling:touch}.sheet.open{display:flex}.sheet>div{background:var(--surface);width:100%;max-width:520px;max-height:94dvh;max-height:94vh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;border-radius:22px 22px 0 0;padding:18px;animation:up .25s}
 .center{text-align:center}.amt{font-size:32px;font-weight:700;color:var(--primary);margin:4px 0}.note{background:#fff6e5;border-radius:12px;padding:10px;font-size:14px;text-align:left}
 .sum{background:var(--background);border-radius:14px;padding:12px;margin:8px 0;text-align:left}.sum div{display:flex;justify-content:space-between;padding:2px 0}.sum .tot{border-top:1px dashed var(--border);margin-top:6px;padding-top:8px;font-size:20px;font-weight:700;color:var(--primary)}
 #qr,#tqr{display:inline-block;padding:10px;background:#fff;border:1px solid var(--border);border-radius:14px}.row{display:flex;gap:8px}.row>*{flex:1}
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:24px;display:none;z-index:40;max-width:90vw}
 ol.tl{list-style:none;padding:0}ol.tl li{padding:8px 0 8px 34px;position:relative;color:var(--muted)}ol.tl li:before{content:"";position:absolute;left:6px;top:11px;width:14px;height:14px;border-radius:50%;background:var(--border)}ol.tl li.done{color:var(--text)}ol.tl li.done:before{background:var(--success)}ol.tl li.now{font-weight:700;color:var(--primary)}ol.tl li.now:before{background:var(--primary);box-shadow:0 0 0 4px #c8321c33}
+.oj-head{text-align:center;margin:6px 0 12px}.oj-head h3{font-family:Karla,system-ui,sans-serif;font-size:20px;color:#172033;margin:0 0 2px}.oj-head p{margin:0;font-size:13px;color:#667089}
+.oj-prog{display:flex;align-items:center;gap:8px;margin:10px 0 14px;font-size:12px;font-weight:700;color:#475467}.oj-prog-track{flex:1;height:8px;background:#e7ecf3;border-radius:99px;overflow:hidden}.oj-prog-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#315fca,#0f8a6d,#c46f0a,#7552c7,#1479a0,#23833f);transition:width .4s ease}
+ol.oj-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+ol.oj-list li{display:flex;align-items:center;gap:12px;position:relative;transition:opacity .3s,filter .3s}
+ol.oj-list li:not(:last-child)::after{content:"";position:absolute;left:22px;width:4px;top:calc(50% + 24px);height:calc(100% - 34px + 14px);border-radius:4px;background:linear-gradient(var(--c),var(--next))}
+ol.oj-list li.locked:not(:last-child)::after{background:#d4dce6;opacity:.8}ol.oj-list li.active:not(:last-child)::after{background:linear-gradient(var(--c),#d4dce6)}
+.oj-icon{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;position:relative;z-index:2;box-shadow:0 6px 14px -4px color-mix(in srgb,var(--c) 55%,transparent)}
+.oj-icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.oj-icon .soft{fill:currentColor;fill-opacity:.25}
+.oj-card{flex:1;padding:11px 13px;border-radius:14px;background:color-mix(in srgb,var(--c) 10%,#fff);border:1.5px solid color-mix(in srgb,var(--c) 24%,transparent)}
+.oj-card-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.oj-card b{font-size:14.5px;color:#172033}.oj-card span.sub{display:block;font-size:12px;color:#566079;margin-top:2px}
+.oj-pill{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}.oj-pill.done{background:#e6f6ec;color:#1f7a45}.oj-pill.now{background:var(--c);color:#fff}.oj-pill.lock{background:#e8edf3;color:#667089}
+ol.oj-list li.active .oj-icon{box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 20%,transparent),0 6px 14px -4px var(--c)}ol.oj-list li.active .oj-card{border-color:var(--c)}
+ol.oj-list li.locked{opacity:.52;filter:grayscale(.85)}ol.oj-list li.locked .oj-icon{background:#b8c3d1;box-shadow:none}ol.oj-list li.locked .oj-card{background:#f3f5f8;border-color:#dce2ea;border-style:dashed}
+.oj-rider{position:absolute;z-index:3;left:6px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#1479a0;border:2px solid #1479a0;top:calc(50% + 22px);animation:ojRide 2.4s ease-in-out infinite}.oj-rider svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@keyframes ojRide{to{top:calc(100% + 4px)}}
+.oj-cancel{margin-top:14px;width:100%;height:46px;display:flex;align-items:center;justify-content:center;gap:8px;border:2px solid #d9444f;border-radius:14px;background:#fff;color:#c4303c;font-weight:700;font-size:15px}
+.oj-cancel svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.oj-warn{background:#fff4e5;border:1.5px solid #e6a23c;border-radius:12px;padding:12px;font-size:13.5px;color:#6b3e00;margin:10px 0}
+.oj-info{background:#eef6ff;border:1px solid #b6d4fe;border-radius:12px;padding:10px 12px;font-size:13px;color:#1849a9;margin:10px 0}
+.oj-err{background:#fdecee;border:1px solid #f5b8b4;border-radius:12px;padding:12px;font-size:13.5px;color:#8f1d26;margin:10px 0}
 @media(min-width:768px){.cz{height:300px}.sl h2{font-size:30px}.grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.sheet{align-items:center}.sheet>div{border-radius:22px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .closed{display:none;margin:12px;background:#fde8e8;border:1px solid #f3b4b4;border-radius:var(--radius);padding:14px;text-align:center}.closed h3{font-family:Karla,sans-serif}.closed p{margin:4px 0}
@@ -149,16 +170,16 @@ ol.steps{text-align:left;padding-left:20px;margin:8px 0;font-size:14px;color:var
  <main id="main"><div class="grid"><div class="sk"></div><div class="sk"></div></div></main>
  <section id="revs" style="display:none" aria-label="Customer reviews"><div class="tb"><h2 id="revt"></h2></div><div class="rv" id="rv"></div></section>
 </section>
-<section id="trackv" class="pg"><div class="box"><h2>Track My Order</h2><br><label for="to">Order ID</label><input id="to" placeholder="KIT-20260930-001" autocapitalize="characters"><label for="tm">Mobile number</label><input id="tm" type="tel" inputmode="numeric"><button id="tgo" style="width:100%">Check status</button><p id="terr" role="alert" style="color:var(--danger)"></p></div><div id="tout"></div></section>
+<section id="trackv" class="pg"><div class="box"><h2>Track My Order</h2><br><label for="to">Order ID</label><input id="to" placeholder="KIT-20260930-001" autocapitalize="characters"><label for="tm">Mobile number</label><input id="tm" type="tel" inputmode="numeric"><button id="tgo" style="width:100%">Check status</button><p id="terr" role="alert" style="color:var(--danger)"></p></div><div id="tout"></div><div class="box" style="font-size:12.5px;color:var(--muted)"><b>Cancellation &amp; Refund Policy:</b> Agar order <b>Preparing / Ready</b> stage par cancel hota hai to <b>40%–50% amount cut</b> hoga aur balance amount return milega. After cancellation, eligible refund <b>48 working hours ke andar usi UPI ID par</b> milega jisse payment kiya gaya tha.</div></section>
 <section id="aboutv" class="pg"><div class="box center"><img id="alogo" alt="" width="72" height="72" style="border-radius:50%"><h2 id="aname"></h2></div><div class="box"><h3>About Us</h3><p id="atext" style="white-space:pre-wrap"></p></div><div class="box" id="alegal" style="display:none"><h3>Legal Information</h3><p id="afs"></p></div><div class="box"><h3>Delivery Area</h3><p id="aarea" style="white-space:pre-wrap"></p><h3>Opening Hours</h3><p id="ahrs"></p><h3>Contact</h3><p id="acon" style="white-space:pre-wrap"></p><button onclick="wa()">Chat on WhatsApp</button></div></section>
 <section id="faqv" class="pg"><h2 style="padding:0 4px 10px">Frequently Asked Questions</h2><div id="faqb"></div></section>
-<section id="termsv" class="pg"><div class="box"><h2>Terms &amp; Conditions</h2><p id="ttext" style="white-space:pre-wrap"></p></div></section>
+<section id="termsv" class="pg"><div class="box"><h2>Terms &amp; Refund Policy</h2><p id="ttext" style="white-space:pre-wrap"></p><div class="oj-info" style="margin-top:12px"><b>Refund Policy Note:</b> After cancellation, eligible refund amount will be credited within <b>48 working hours</b> to the <b>same UPI ID</b> from which the payment was made. If cancelled during the <b>Preparing / Ready</b> stage, <b>40%–50%</b> amount will be deducted and the balance refunded.</div></div></section>
 <section id="privv" class="pg"><div class="box"><h2>Privacy Policy</h2><p id="ptext" style="white-space:pre-wrap"></p><h3>Information we collect</h3><ul><li>Name</li><li>Mobile and WhatsApp number</li><li>Delivery address</li><li>Order details</li><li>Payment receipt / UPI reference</li><li>Location (GPS) — only when delivery check is required</li></ul><p id="ploc"></p><p>We use this only to prepare, deliver and verify your order and to contact you about it.</p></div></section>
 </div>
 <footer class="ft"><div class="ft-grid">
 <div class="fcol"><b class="fbrand" id="fkn"></b><small>Fresh Food • Local Delivery</small><p id="fdel" style="margin:8px 0 6px;font-size:13.5px;color:#e8ddd7"></p><button class="ft-btn-area" onclick="areasModal()">View Delivery Areas</button></div>
 <div class="fcol"><h4>Contact Us</h4><p id="fcon" style="margin:0 0 6px;font-size:14px;color:#e8ddd7"></p><small id="fhrs" style="display:block;margin-bottom:6px"></small><button class="ft-btn-wa" onclick="openFooterWa()">Chat on WhatsApp</button></div>
-<div class="fcol"><h4>Legal &amp; Help</h4><div class="flinks"><a href="#" onclick="setView('aboutv');return false">About Us</a><a href="#" onclick="setView('faqv');return false">FAQ</a><a href="#" onclick="setView('privv');return false">Privacy Policy</a><a href="#" onclick="setView('termsv');return false">Terms &amp; Conditions</a></div></div>
+<div class="fcol"><h4>Legal &amp; Help</h4><div class="flinks"><a href="#" onclick="setView('aboutv');return false">About Us</a><a href="#" onclick="setView('faqv');return false">FAQ</a><a href="#" onclick="setView('privv');return false">Privacy Policy</a><a href="#" onclick="setView('termsv');return false">Terms &amp; Refund Policy</a></div></div>
 <div class="fcol"><h4>Follow Us</h4><small style="display:block;margin-bottom:6px">Stay updated with daily specials &amp; offers</small><div class="ft-socials" id="fsoc"></div></div>
 </div><div class="ft-bot"><small id="fcp"></small><span id="ffs" class="fss" style="color:#cbbfb9;margin:0"></span></div></footer>
 <div id="ovl"></div>
@@ -185,7 +206,13 @@ ol.steps{text-align:left;padding-left:20px;margin:8px 0;font-size:14px;color:var
 <div id="mvbox" style="display:none"><div class="row"><button type="button" class="g" id="mvsend">Verify Mobile</button><span id="mvst" style="align-self:center;font-size:14px;font-weight:700;color:var(--success)"></span></div><div id="mvotpw" style="display:none"><label for="mvotp">Enter the 6-digit OTP sent by SMS</label><input id="mvotp" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><button type="button" id="mvgo">Confirm OTP</button></div><p class="fss" id="mvnote"></p></div>
 <label for="fc">City 🔒 <small>(set by the kitchen, cannot be changed)</small></label><input id="fc" readonly aria-readonly="true" tabindex="-1" style="background:#f3ece4;font-weight:700">
 <label for="fas">Area *</label><select id="fas"></select><input id="far" list="arl" placeholder="Your area" style="display:none"><datalist id="arl"></datalist>
-<label for="fa">Full Delivery Address *</label><textarea id="fa" rows="2"></textarea>
+<label for="fa">Full Delivery Address *</label><textarea id="fa" rows="2" placeholder="Flat / House No., Building, Street, Area"></textarea>
+<div id="faLocBar" style="margin:4px 0 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+  <button type="button" class="g" id="useLiveLocBtn" style="min-height:34px;padding:5px 10px;font-size:12.5px">📍 Use Live Location / Different Address</button>
+  <button type="button" class="g" id="useSavedAddrBtn" style="display:none;min-height:34px;padding:5px 10px;font-size:12.5px">Use Saved Profile Address</button>
+</div>
+<div id="faSavedNote" style="display:none;font-size:12px;color:var(--muted);margin:-2px 0 6px"></div>
+<div id="liveLocBox" style="display:none;font-size:12.5px;background:#eef6f0;border:1px solid #b7dfc1;color:#14532d;border-radius:10px;padding:7px 10px;margin:0 0 8px;line-height:1.45"></div>
 <label for="fl">Landmark</label><input id="fl">
 <label for="fno">Delivery note / special instructions</label><textarea id="fno" rows="2"></textarea>
 <p class="note" id="gnote"></p><div id="gmsg" role="alert"></div>
@@ -233,11 +260,26 @@ ol.steps{text-align:left;padding-left:20px;margin:8px 0;font-size:14px;color:var
     <input id="pfName" placeholder="Enter your full name" maxlength="80" required>
     <label for="pfMob">Mobile Number (10 digits) *</label>
     <input id="pfMob" type="tel" inputmode="numeric" placeholder="e.g. 9876543210" maxlength="12" required>
+    <label for="pfAddr">Delivery Address (auto-fills on orders)</label>
+    <textarea id="pfAddr" rows="2" maxlength="300" placeholder="Flat / House No., Building, Street, Area"></textarea>
     <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);margin:4px 0 12px">
       <input type="checkbox" id="pfOpt" checked style="width:auto;margin:0"> Receive in-app &amp; kitchen updates
     </label>
     <button type="button" id="pfSaveBtn" style="width:100%">Register &amp; Continue</button>
     <p id="pfStatus" style="font-size:13px;margin:8px 0 0;min-height:18px"></p>
+  </div>
+</div>
+<div class="sheet" id="cancelSheet" role="dialog" aria-modal="true" aria-labelledby="csTitle" style="z-index:60">
+  <div>
+    <h3 id="csTitle" style="margin:0 0 10px">Cancel Order?</h3>
+    <div id="csBody" style="font-size:13.5px;line-height:1.5;margin-bottom:10px"></div>
+    <label for="csReason" style="display:block;font-size:13px;font-weight:600;margin:8px 0 4px">Reason (optional)</label>
+    <textarea id="csReason" rows="2" maxlength="250" placeholder="Optional reason for cancellation" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-family:inherit;font-size:13px;resize:vertical"></textarea>
+    <p id="csErr" class="err" role="alert" style="font-size:13px;margin:6px 0 0;min-height:18px"></p>
+    <div class="row" style="margin-top:10px">
+      <button type="button" class="g" id="csKeep">Keep Order</button>
+      <button type="button" id="csConfirm" style="background:#b91c1c;color:#fff;border:0">Yes, Cancel Order</button>
+    </div>
   </div>
 </div>
 
@@ -262,7 +304,7 @@ function api(fn,args){
   return new Promise(function(res){google.script.run.withSuccessHandler(res).withFailureHandler(function(){res({success:false,message:'Something went wrong. Please try again.'})})[fn].apply(null,args||[])})}
 function money(n){return (S.Currency||'₹')+n}function save(){localStorage.setItem(KEY,JSON.stringify(cur));renderResume()}
 function maxQ(){return +S['Max Quantity']||20}
-function closeSheets(){document.querySelectorAll('.sheet').forEach(function(s){s.classList.remove('open')});cartBar()}
+function closeSheets(){document.querySelectorAll('.sheet').forEach(function(s){s.classList.remove('open')});var pf=document.getElementById('profSheet');if(!pf||!pf.classList.contains('open'))document.body.style.overflow='';cartBar()}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeSheets();dwr(false)}});
 
 /* ---------- navigation ---------- */
@@ -401,7 +443,15 @@ function openForm(id){
   if(id){var d=dishById(id);if(!d||!d.available)return toast('Currently unavailable');cart[id]=Math.min(maxQ(),(cart[id]||0)+(Q[id]||1));Q[id]=1;var o=document.querySelector('[data-q="'+id+'"]');if(o)o.textContent=1;saveCart()}
   if(!cartLines().length)return toast('Your order is empty. Add a dish first.');
   $('fTitle').textContent='Your order';renderItems();gmsg('');
-  try{var _pf=JSON.parse(localStorage.getItem('kuser_profile')||'null');if(_pf){if(!$('fn').value&&_pf.name)$('fn').value=_pf.name;if(!$('fm').value&&_pf.mobile)$('fm').value=_pf.mobile;}}catch(e){}
+  try{
+    var _pf=JSON.parse(localStorage.getItem('kuser_profile')||'null');
+    if(_pf){
+      if(!$('fn').value&&_pf.name)$('fn').value=_pf.name;
+      if(!$('fm').value&&_pf.mobile)$('fm').value=_pf.mobile;
+      if(!$('fa').value&&_pf.address){$('fa').value=_pf.address;}
+    }
+    if(typeof updateLocUi==='function')updateLocUi();
+  }catch(e){}
   var K=X.gps||{};$('gnote').textContent=(K.require||K.block?'📍 Your location is used only to check whether delivery is available in your area. It is not required to automatically determine your full address.':'')+(K.radius?' 📍 Delivery available within '+K.radius+' KM':'');$('gnote').style.display=$('gnote').textContent?'block':'none';$('fSheet').classList.add('open');cartBar()}
 function delFx(){if(S['Delivery Mode']==='MANUAL')return null;var t=String(S['Delivery Charge Type']||'').toUpperCase();if(t==='FIXED')return +S['Fixed Delivery Charge']||0;if(t==='AREA'){var c=(X.areaCharges||{})[areaVal()];return c==null?null:+c}return null}
 function renderItems(){var l=cartLines();$('fitems').innerHTML=l.map(function(x){return '<div class="li"><span style="flex:1;min-width:0"><b>'+esc(x.d.name)+'</b><br><small>'+money(x.d.price)+' each</small></span><span class="qt"><button type="button" aria-label="Decrease '+esc(x.d.name)+'" data-c="-1" data-id="'+esc(x.d.id)+'">−</button><output>'+x.q+'</output><button type="button" aria-label="Increase '+esc(x.d.name)+'" data-c="1" data-id="'+esc(x.d.id)+'">+</button></span><button type="button" class="g" style="min-height:34px;padding:4px 10px" aria-label="Remove '+esc(x.d.name)+'" data-c="x" data-id="'+esc(x.d.id)+'">×</button></div>'}).join('');calc()}
@@ -421,10 +471,69 @@ $('mvsend').onclick=async function(){var m=normMob($('fm').value);if(!m)return t
 $('mvgo').onclick=async function(){var m=normMob($('fm').value),o=$('mvotp').value.trim();if(!/^\d{6}$/.test(o))return toast('Enter the 6-digit OTP.');this.disabled=true;var r=await api('customerOtpVerify',[m,o]);this.disabled=false;
   if(!r.success)return toast(r.message);mvTok=r.data.token;mvMob=m;clearInterval(mvTm);$('mvotpw').style.display='none';$('mvsend').style.display='none';$('mvst').textContent='✓ Mobile verified'};
 function reloadPublic(){api('getPublicData',[]).then(function(z){if(z.success){S=z.data.settings;X=z.data.extras;dishes=z.data.dishes;applyExtras();render();if($('fSheet').classList.contains('open'))renderItems()}})}
-var gpsBusy=false,reqApproval=false;
+var gpsBusy=false,reqApproval=false,selectedGps=null;
 function areaVal(){return $('fas').style.display==='none'?$('far').value.trim():$('fas').value}
 function gmsg(t,retry){$('gmsg').innerHTML=t?'<div class="note" style="margin:8px 0;background:#fde8e8">'+t+(retry?'<br><button id="gretry" style="margin-top:8px">Try Again / Allow Location</button>':'')+'</div>':'';var r=$('gretry');if(r)r.onclick=function(){$('fgo').click()}}
 function getGps(){return new Promise(function(res){if(!navigator.geolocation)return res({err:'unsupported'});navigator.geolocation.getCurrentPosition(function(p){res({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy})},function(e){res({err:e.code===1?'denied':e.code===3?'timeout':'error'})},{enableHighAccuracy:true,timeout:15000,maximumAge:0})})}
+function getSavedProfileAddr(){try{var p=JSON.parse(localStorage.getItem('kuser_profile')||'null');return p&&p.address?String(p.address).trim():'';}catch(e){return '';}}
+function updateLocUi(){
+  var savedAddr=getSavedProfileAddr();
+  var curAddr=$('fa')?$('fa').value.trim():'';
+  var noteEl=$('faSavedNote'),boxEl=$('liveLocBox'),backBtn=$('useSavedAddrBtn');
+  if(boxEl){
+    if(selectedGps&&selectedGps.lat!=null&&selectedGps.lng!=null){
+      var latS=Number(selectedGps.lat).toFixed(6),lngS=Number(selectedGps.lng).toFixed(6);
+      var mUrl='https://www.google.com/maps?q='+latS+','+lngS;
+      boxEl.style.display='block';
+      boxEl.innerHTML='<b>✓ Live Location Shared</b> ('+latS+', '+lngS+(selectedGps.acc?' · ±'+Math.round(selectedGps.acc)+'m':'')+')<br><a href="'+esc(mUrl)+'" target="_blank" rel="noopener" style="color:#14532d;font-weight:700;text-decoration:underline;margin-right:10px">Open in Maps</a><button type="button" id="clearLiveLocBtn" style="background:transparent;color:#991b1b;border:0;padding:0;min-height:auto;font-size:12px;font-weight:700;cursor:pointer">Remove location</button>';
+      var cb=$('clearLiveLocBtn');
+      if(cb)cb.onclick=function(){selectedGps=null;updateLocUi();};
+    }else{
+      boxEl.style.display='none';
+      boxEl.innerHTML='';
+    }
+  }
+  if(backBtn)backBtn.style.display=(savedAddr&&(curAddr!==savedAddr||selectedGps))?'inline-block':'none';
+  if(noteEl){
+    if(selectedGps){
+      noteEl.style.display='block';
+      noteEl.textContent='Live location attach ho gaya hai. Agar alag address hai to upar address box me edit kar dein.';
+    }else if(savedAddr&&curAddr===savedAddr){
+      noteEl.style.display='block';
+      noteEl.textContent='Saved profile address auto-fill hua hai. Alag address ke liye "Use Live Location / Different Address" dabayein.';
+    }else{
+      noteEl.style.display='none';
+      noteEl.textContent='';
+    }
+  }
+}
+if($('fa'))$('fa').addEventListener('input',updateLocUi);
+if($('useSavedAddrBtn'))$('useSavedAddrBtn').onclick=function(){
+  var sa=getSavedProfileAddr();
+  if(sa)$('fa').value=sa;
+  selectedGps=null;
+  updateLocUi();
+  toast('Saved profile address set.');
+};
+if($('useLiveLocBtn'))$('useLiveLocBtn').onclick=async function(){
+  var btn=this,orig='📍 Use Live Location / Different Address';
+  btn.disabled=true;btn.textContent='📍 Getting live location...';gmsg('');
+  var g=await getGps();
+  btn.disabled=false;btn.textContent=orig;
+  if(g.err){
+    var em=g.err==='denied'
+      ?'<b>📍 Location Permission Needed</b><br>Live location share karne ke liye browser/phone settings me Location permission Allow karein.'
+      :g.err==='unsupported'
+        ?'<b>Location Not Supported</b><br>Aapka browser live location support nahi karta. Address manually type karein.'
+        :'<b>Location Read Error</b><br>GPS/Location ON karke dobara try karein ya address manually type karein.';
+    gmsg(em,false);
+    return;
+  }
+  selectedGps={lat:Number(g.lat.toFixed(6)),lng:Number(g.lng.toFixed(6)),acc:g.acc?Math.round(g.acc):null,permission:'Granted'};
+  updateLocUi();
+  if($('fa'))$('fa').focus();
+  toast('✓ Live location shared! Address check ya edit kar sakte hain.');
+};
 var PERM='<b>📍 Location Permission Required</b><br>Delivery availability check karne ke liye apni current location allow karein. Location permission ke bina order place nahi kiya ja sakta.';
 function failMsg(r){var K=X.gps||{},c=r.code;
   if(c==='KITCHEN_CLOSED'){gmsg('<b>🔴 Kitchen Closed</b><br>Sorry, the kitchen has just closed. Your order could not be submitted.');api('getPublicData',[]).then(function(z){if(z.success){X=z.data.extras;applyExtras();render()}})}
@@ -439,15 +548,21 @@ $('fgo').onclick=async function(){
   if(gpsBusy)return;var v=function(i){return $(i).value.trim()},b=$('fgo'),area=areaVal();
   if(!v('fn')||!v('fa')||!area)return toast('Please fill name, delivery area and address.');
   var mob=normMob(v('fm'));if(!mob)return toast('Please enter a valid 10-digit mobile number.');if(!cartLines().length)return toast('Your order is empty.');if(X.mobileOtp&&X.mobileOtp.required&&!(mvTok&&mvMob===mob))return toast('Please verify your mobile number with the OTP first.');
-  gmsg('');gpsBusy=true;b.disabled=true;var fin=function(){gpsBusy=false;b.disabled=false;calc()},K=X.gps||{},gps=null;
-  if(K.require||K.block){b.textContent='📍 Checking your delivery location...';var g=await getGps();
-    if(g.err){fin();return gmsg(PERM,true)}
-    if(g.acc>K.maxAcc){fin();return gmsg('<b>📍 Location Accuracy Low</b><br>Aapki current location accurately detect nahi ho rahi. Please GPS/location ON karke open area me dobara try karein.',true)}
-    gps={lat:g.lat,lng:g.lng,acc:g.acc,permission:'Granted'}}
+  gmsg('');gpsBusy=true;b.disabled=true;var fin=function(){gpsBusy=false;b.disabled=false;calc()},K=X.gps||{},gps=selectedGps?{lat:selectedGps.lat,lng:selectedGps.lng,acc:selectedGps.acc,permission:'Granted'}:null;
+  if(K.require||K.block){
+    if(!gps||!(gps.acc>=0&&gps.acc<=K.maxAcc)){
+      b.textContent='📍 Checking your delivery location...';var g=await getGps();
+      if(g.err){fin();return gmsg(PERM,true)}
+      if(g.acc>K.maxAcc){fin();return gmsg('<b>📍 Location Accuracy Low</b><br>Aapki current location accurately detect nahi ho rahi. Please GPS/location ON karke open area me dobara try karein.',true)}
+      gps={lat:Number(g.lat.toFixed(6)),lng:Number(g.lng.toFixed(6)),acc:Math.round(g.acc),permission:'Granted'};
+      selectedGps=gps;updateLocUi();
+    }
+  }
   b.textContent='Submitting Order...';var tok='T'+Date.now()+Math.random().toString(36).slice(2,8);
   var r=await api('createOrder',[{token:tok,items:cartLines().map(function(x){return {dishId:x.d.id,qty:x.q}}),name:v('fn'),mobile:mob,mobileToken:(mvTok&&mvMob===mob)?mvTok:'',city:v('fc'),address:v('fa'),area:area,landmark:v('fl'),note:v('fno'),gps:gps,requestApproval:reqApproval}]);
   reqApproval=false;fin();if(!r.success)return failMsg(r);
   if(r.data.distance!==''&&r.data.distance!=null)toast('✓ Delivery available. Distance: '+r.data.distance+' KM');
+  selectedGps=null;updateLocUi();
   cart={};localStorage.removeItem('kcart');cur=r.data;cur.token=tok;cur.state='qr';cur.ts=Date.now();save();$('fSheet').classList.remove('open');showPay()};
 function checkResume(){try{cur=JSON.parse(localStorage.getItem(KEY))}catch(e){cur=null}
   if(cur&&(Date.now()-cur.ts>864e5||cur.state==='done'))cur=null;if(!cur)localStorage.removeItem(KEY);renderResume()}
@@ -462,7 +577,7 @@ async function showPay(){
   var r=await api('getSession',[cur.orderId,cur.token]);
   if(r.success){if(['Awaiting Payment','Awaiting Delivery Charge','Awaiting Approval'].indexOf(r.data.paymentStatus)<0){localStorage.removeItem(KEY);cur=null;$('resume').style.display='none';closeSheets();return toast('This order was already submitted.')}
     var st=cur.state,tk=cur.token,ts=cur.ts;cur=r.data;cur.state=st;cur.token=tk;cur.ts=ts;save()}
-  $('pInfo').innerHTML='<p><b>Order #'+esc(cur.orderId)+'</b><br>'+(cur.items&&cur.items.length?cur.items.map(function(i){return esc(i.name)+(i.qty>1?' × '+i.qty:'')}).join('<br>'):esc(cur.dish)+' × '+esc(cur.qty))+'<br>'+esc(cur.name)+' · +91 '+esc(cur.mobile)+'<br><small>'+esc(cur.area||'')+(cur.city?', '+esc(cur.city):'')+' — '+esc(cur.address)+'</small></p>';
+  $('pInfo').innerHTML='<p><b>Order #'+esc(cur.orderId)+'</b><br>'+(cur.items&&cur.items.length?cur.items.map(function(i){return esc(i.name)+(i.qty>1?' × '+i.qty:'')}).join('<br>'):esc(cur.dish)+' × '+esc(cur.qty))+'<br>'+esc(cur.name)+' · +91 '+esc(cur.mobile)+'<br><small>'+esc(cur.area||'')+(cur.city?', '+esc(cur.city):'')+' — '+esc(cur.address)+(cur.landmark?' ('+esc(cur.landmark)+')':'')+'</small>'+(cur.locationUrl&&/^https?:\/\//i.test(cur.locationUrl)?'<br><a href="'+esc(cur.locationUrl)+'" target="_blank" rel="noopener" style="display:inline-block;margin-top:4px;font-size:12.5px;color:var(--primary);font-weight:700;text-decoration:none">📍 View Shared Location on Map</a>':'')+'</p>';
   $('pSum').innerHTML='<div><span>Subtotal</span><span>'+money(cur.original)+'</span></div><div><span>Discount</span><span>-'+money(cur.discount)+'</span></div><div><span>Delivery</span><span>'+(cur.pending?'To be confirmed':money(cur.delivery))+'</span></div><div class="tot"><span>Total</span><span>'+(cur.pending?'Pending':money(cur.amount))+'</span></div>';
   $('pFssai').textContent=X.fssai?'FSSAI Lic. No.: '+X.fssai:'';
   var wait=!!cur.pending,exp=!wait&&cur.expires&&Date.now()>cur.expires;
@@ -514,20 +629,63 @@ $('sub').onclick=async function(){var f=$('rf').files[0],tx=$('tx').value.trim()
   var id=r.data.orderId,tmob=cur.mobile;localStorage.removeItem(KEY);cur=null;renderResume();closeSheets();$('sid').textContent=id;
   $('strk').onclick=function(){closeSheets();$('to').value=id;$('tm').value=tmob||'';setView('trackv');if(tmob)$('tgo').click();else $('tm').focus()};$('sbk').onclick=function(){closeSheets();setView('home')};$('sSheet').classList.add('open')};
 
-/* ---------- track ---------- */
-var ST=['Order Received','Payment Verified','Preparing','Ready','Out for Delivery','Delivered'];
+/* ---------- track (Order Journey from DKapoore/temp) ---------- */
+var OJ_STAGES=[
+  {key:'Order Received',sub:'We have your order',color:'#315fca',next:'#0f8a6d',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect class="soft" x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2.5" width="6" height="3.5" rx="1"/><path d="M8.5 11h7M8.5 15h5"/></svg>'},
+  {key:'Payment Verified',sub:'Your payment is confirmed',color:'#0f8a6d',next:'#c46f0a',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="soft" d="M12 2.5 20 6v6c0 5-3.5 8-8 9.5C7.5 20 4 17 4 12V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>'},
+  {key:'Preparing',sub:'Your items are being prepared',color:'#c46f0a',next:'#7552c7',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="soft" d="M3.5 10h17l-1.5 11H5z"/><path d="M8 10l3-7M16 10l-3-7M9 14v3M12 14v3M15 14v3"/></svg>'},
+  {key:'Ready',sub:'Packed and ready to leave',color:'#7552c7',next:'#1479a0',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="soft" d="M12 3 21 7.5v9L12 21l-9-4.5v-9z"/><path d="M3 7.5 12 12l9-4.5M12 12v9M7.5 5.2l9 4.5"/></svg>'},
+  {key:'Out for Delivery',sub:'Your order is on the way',color:'#1479a0',next:'#23833f',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="17" r="3.5"/><circle cx="19" cy="17" r="3.5"/><path fill="currentColor" d="M2 9.5h7.5L11 11l3-2.5h3l1 3-3.5 5.5H9.5L8 13.5 3.5 12z"/><path d="M5 17l3-3.5M19 17 15.5 6H13"/></svg>'},
+  {key:'Delivered',sub:'Order reached you',color:'#23833f',next:'',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="soft" d="M3 11 12 3.5l9 7.5v10H3z"/><path d="m8 14.5 3 3 5-5.5"/></svg>'}
+];
+var OJ_MAP={'Order Received':0,'New Order':0,'Advance Payment Pending':0,'Payment Verified':1,'Advance Payment Received':1,'Order Confirmed':1,'Confirmed':1,'Preparing':2,'Preparation Started':2,'Preparation Completed':2,'Ready':3,'Ready for Delivery':3,'Out for Delivery':4,'Delivered':5,'Payment Completed':5,'Closed':5};
+var OJ_RIDER='<svg viewBox="0 0 24 24"><circle cx="5" cy="17" r="3.5"/><circle cx="19" cy="17" r="3.5"/><path fill="currentColor" d="M2 9.5h7.5L11 11l3-2.5h3l1 3-3.5 5.5H9.5L8 13.5 3.5 12z"/><path d="M5 17l3-3.5M19 17 15.5 6H13"/></svg>';
+var OJ_LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+var OJ_CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+var OJ_CUR=null,OJ_MOB='';
+function openOjCancel(d){
+  var st=d.status||'Order Received';
+  var isPrep=(st==='Preparing'||st==='Ready'||st==='Preparation Started'||st==='Preparation Completed'||st==='Ready for Delivery');
+  var baseAmt=Number(d.paid)>0?Number(d.paid):(Number(d.amount)||0);
+  var estMin=Math.max(0,baseAmt-Math.round(baseAmt*0.5));
+  var estMax=Math.max(0,baseAmt-Math.round(baseAmt*0.4));
+  $('csTitle').textContent='Cancel Order '+d.orderId+'?';
+  $('csReason').value='';$('csErr').textContent='';
+  $('csBody').innerHTML=isPrep
+    ?'<div class="oj-warn"><b>Important Cancellation Notice:</b><br>Aapka order abhi <b>'+esc(st)+'</b> stage par hai. Agar aap abhi cancel karte hain to <b>40%–50% amount cut</b> hoga aur baaki balance amount (approx. <b>'+money(estMin)+' – '+money(estMax)+'</b>) return milega.</div><div class="oj-info"><b>Refund Policy:</b> Cancellation ke baad balance amount <b>48 working hours ke andar usi UPI ID par</b> refund hoga jisse aapne payment kiya tha.</div>'
+    :'<p style="margin:0 0 8px">Kya aap sure hain ki aap order <b>'+esc(d.orderId)+'</b> cancel karna chahte hain?</p><div class="oj-info"><b>Refund Policy:</b> Agar aapne payment kar diya hai to refund <b>48 working hours ke andar usi UPI ID par</b> credit hoga jisse payment kiya tha.</div>';
+  $('cancelSheet').classList.add('open');
+}
+$('csKeep').onclick=function(){$('cancelSheet').classList.remove('open')};
+$('csConfirm').onclick=function(){
+  if(!OJ_CUR)return;var btn=this;btn.disabled=true;btn.textContent='Cancelling...';$('csErr').textContent='';
+  api('cancelCustomerOrder',[OJ_CUR.orderId,OJ_MOB,$('csReason').value.trim()]).then(function(r){
+    btn.disabled=false;btn.textContent='Yes, Cancel Order';
+    if(!r.success){$('csErr').textContent=r.message||'Could not cancel order.';return}
+    $('cancelSheet').classList.remove('open');toast('Order cancelled. Refund within 48 working hrs to same UPI ID.');$('tgo').click();
+  }).catch(function(){btn.disabled=false;btn.textContent='Yes, Cancel Order';$('csErr').textContent='Network error. Please try again.'});
+};
 $('tgo').onclick=function(){var b=this;$('terr').textContent='';$('tout').innerHTML='';
   if(!$('to').value.trim()||$('tm').value.replace(/\D/g,'').length<10){$('terr').textContent='Please enter your Order ID and 10-digit mobile number.';return}
   b.disabled=true;b.textContent='Checking...';
   api('getOrderStatus',[$('to').value,$('tm').value]).then(function(r){b.disabled=false;b.textContent='Check status';if(!r.success){$('terr').textContent=r.message;return}
-    var d=r.data,i=1,note='';
-    if(d.paymentStatus==='Awaiting Approval')note='Your delivery request is waiting for kitchen approval. We will message you on WhatsApp.';else if(d.paymentStatus==='Declined')note='Sorry, the kitchen could not accept delivery to your location.';else if(d.paymentStatus==='Awaiting Delivery Charge')note='Delivery charge is being confirmed. We will message you on WhatsApp.';else if(d.paymentStatus==='Payment Rejected')note='Your payment could not be verified. Please contact us on WhatsApp.';
-    else if(d.status==='Cancelled'||d.status==='Cancel Order')note='This order was cancelled.';
-    else{i={'Order Received':d.paymentStatus==='Payment Confirmed'?2:1,'New Order':d.paymentStatus==='Payment Confirmed'?2:1,'Payment Verified':2,'Order Confirmed':2,'Confirmed':2,'Advance Payment Pending':1,'Advance Payment Received':2,'Preparation Started':3,'Preparing':3,'Preparation Completed':3,'Ready for Delivery':4,'Ready':4,'Out for Delivery':5,'Delivered':6,'Payment Completed':6,'Closed':6}[d.status];if(i==null)i=1;if(i===1&&!note)note='Order received — payment verification pending.'}
-    var bal=Math.max(0,d.amount-d.paid),h='<div class="box"><b>'+esc(d.orderId)+'</b> · '+esc(d.dish)+'<br>Customer: '+esc(d.name||'')+' · Area: '+esc(d.area||'')+'<br>Total '+money(d.amount)+(d.delivery?' (incl. delivery '+money(d.delivery)+')':'')+(note?'<p class="note">'+esc(note)+'</p>':'')+'<ol class="tl">'+ST.map(function(s,k){return '<li class="'+(k<i?'done':k===i?'now':'')+'">'+s+'</li>'}).join('')+'</ol>'+
-      (d.tracking&&/^https?:\/\//i.test(d.tracking)?'<a href="'+esc(d.tracking)+'" target="_blank" rel="noopener"><button style="width:100%">Track Delivery</button></a>':'<p style="color:var(--muted)">Delivery tracking link will appear here once your order is dispatched.</p>')+(d.timeline&&d.timeline.length?'<div style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px"><b style="font-size:13px">Live Timeline</b>'+d.timeline.map(function(ev){return '<div style="font-size:13px;padding:4px 0;display:flex;justify-content:space-between;gap:8px"><span>'+esc(ev.stage)+'</span><small style="color:var(--muted)">'+new Date(ev.at).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})+'</small></div>'}).join('')+'</div>':'')+'</div>';
-    if(bal>0&&d.paymentStatus!=='Payment Rejected')h+='<div class="box center"><h3>Balance to pay: '+money(bal)+'</h3><p>Delivery charge was added to your order. Pay the balance and send the screenshot on WhatsApp.</p><div id="tqr"></div><br><button onclick="wa(\'Balance payment for order '+esc(d.orderId)+'\')">Send screenshot on WhatsApp</button></div>';
-    $('tout').innerHTML=h;if(bal>0&&d.paymentStatus!=='Payment Rejected'){var u='upi://pay?pa='+encodeURIComponent(d.upiId)+'&pn='+encodeURIComponent(d.upiName)+'&am='+bal+'&cu=INR&tn='+encodeURIComponent(d.orderId+'-BAL');new QRCode($('tqr'),{text:u,width:200,height:200})}})};
+    var d=r.data,isCan=(d.status==='Cancelled'||d.status==='Cancel Order'),i=OJ_MAP[d.status],note='';
+    OJ_CUR=d;OJ_MOB=$('tm').value.trim();
+    if(i==null)i=(d.paymentStatus==='Payment Confirmed'?1:0);
+    if(i===0&&d.paymentStatus==='Payment Confirmed')i=1;
+    var isDel=!isCan&&i===5,pct=isCan?0:Math.round(((i+1)/OJ_STAGES.length)*100),canCancel=!isCan&&i<4;
+    if(d.paymentStatus==='Awaiting Approval')note='Your delivery request is waiting for kitchen approval. We will message you on WhatsApp.';
+    else if(d.paymentStatus==='Declined')note='Sorry, the kitchen could not accept delivery to your location.';
+    else if(d.paymentStatus==='Awaiting Delivery Charge')note='Delivery charge is being confirmed. We will message you on WhatsApp.';
+    else if(d.paymentStatus==='Payment Rejected')note='Your payment could not be verified. Please contact us on WhatsApp.';
+    else if(isCan)note='This order has been cancelled. Eligible refund will be credited within 48 working hours to the same UPI ID used for payment.';
+    else if(i===0)note='Order received — payment verification pending.';
+    var bal=Math.max(0,d.amount-d.paid),h='<div class="box"><div class="oj-head"><h3>Your Order Journey</h3><p>From order confirmation to successful delivery</p></div><b>'+esc(d.orderId)+'</b> · '+esc(d.dish)+'<br><span style="color:var(--muted);font-size:13px">Customer: '+esc(d.name||'')+' · Area: '+esc(d.area||'')+' · Total '+money(d.amount)+(d.delivery?' (incl. del '+money(d.delivery)+')':'')+'</span>'+(d.address||d.locationUrl?'<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border);font-size:12.5px;color:var(--text)">'+(d.address?'<b>Delivery Address:</b> '+esc(d.address)+(d.landmark?' ('+esc(d.landmark)+')':''):'')+(d.locationUrl&&/^https?:\/\//i.test(d.locationUrl)?(d.address?'<br>':'')+'<a href="'+esc(d.locationUrl)+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;margin-top:3px;color:var(--primary);font-weight:700;text-decoration:none">📍 Open Location on Map'+(d.lat&&d.lng?' ('+esc(d.lat)+', '+esc(d.lng)+')':'')+'</a>':'')+'</div>':'')+(note?'<div class="'+(isCan?'oj-err':'note')+'" style="margin:10px 0">'+esc(note)+'</div>':'')+(isCan?'':'<div class="oj-prog"><span>Unlocked: '+(i+1)+' / '+OJ_STAGES.length+'</span><div class="oj-prog-track"><div class="oj-prog-fill" style="width:'+pct+'%"></div></div><span>'+pct+'%</span></div>')+'<ol class="oj-list" aria-label="Order stages">'+OJ_STAGES.map(function(s,k){var cls=isCan?'locked':(k<i||isDel)?'done':k===i?'active':'locked';var pill=isCan?'<span class="oj-pill lock">Stopped</span>':cls==='done'?'<span class="oj-pill done">✓ Completed</span>':cls==='active'?'<span class="oj-pill now">● In Progress</span>':'<span class="oj-pill lock">Blocked</span>';var ic=cls==='locked'?OJ_LOCK:cls==='done'?OJ_CHECK:s.icon;var rd=(!isCan&&i===4&&k===4)?'<div class="oj-rider" aria-hidden="true">'+OJ_RIDER+'</div>':'';return '<li class="'+cls+'" style="--c:'+s.color+(s.next?';--next:'+s.next:'')+'"><div class="oj-icon">'+ic+'</div><div class="oj-card"><div class="oj-card-top"><b>'+esc(s.key)+'</b>'+pill+'</div><span class="sub">'+esc(s.sub)+'</span></div>'+rd+'</li>'}).join('')+'</ol>'+
+      (d.tracking&&/^https?:\/\//i.test(d.tracking)?'<a href="'+esc(d.tracking)+'" target="_blank" rel="noopener"><button style="width:100%;margin-top:12px">Track Delivery</button></a>':'<p style="color:var(--muted);font-size:13px;margin:10px 0 0">Delivery tracking link will appear here once your order is dispatched.</p>')+
+      (canCancel?'<button type="button" class="oj-cancel" id="ojCancelBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>Cancel Order</button>':'')+
+      (d.timeline&&d.timeline.length?'<div style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px"><b style="font-size:13px">Live Timeline</b>'+d.timeline.map(function(ev){return '<div style="font-size:13px;padding:4px 0;display:flex;justify-content:space-between;gap:8px"><span>'+esc(ev.stage)+'</span><small style="color:var(--muted)">'+new Date(ev.at).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})+'</small></div>'}).join('')+'</div>':'')+'</div>';
+    if(bal>0&&!isCan&&d.paymentStatus!=='Payment Rejected')h+='<div class="box center"><h3>Balance to pay: '+money(bal)+'</h3><p>Delivery charge was added to your order. Pay the balance and send the screenshot on WhatsApp.</p><div id="tqr"></div><br><button onclick="wa(\'Balance payment for order '+esc(d.orderId)+'\')">Send screenshot on WhatsApp</button></div>';
+    $('tout').innerHTML=h;var cb=$('ojCancelBtn');if(cb)cb.onclick=function(){openOjCancel(d)};if(bal>0&&!isCan&&d.paymentStatus!=='Payment Rejected'){var u='upi://pay?pa='+encodeURIComponent(d.upiId)+'&pn='+encodeURIComponent(d.upiName)+'&am='+bal+'&cu=INR&tn='+encodeURIComponent(d.orderId+'-BAL');new QRCode($('tqr'),{text:u,width:200,height:200})}})};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js');
 
 function safeSocialUrl(u){u=String(u||'').trim();return /^https?:\/\//i.test(u)?u:'';}
@@ -620,10 +778,12 @@ function renderLegalDoc(el,text){
   }
   function applyProfileToForms(p){
     if(!p)return;
-    var fn=document.getElementById('fn'),fm=document.getElementById('fm'),tm=document.getElementById('tm');
+    var fn=document.getElementById('fn'),fm=document.getElementById('fm'),fa=document.getElementById('fa'),tm=document.getElementById('tm');
     if(fn&&!fn.value&&p.name)fn.value=p.name;
     if(fm&&!fm.value&&p.mobile)fm.value=cleanMob10(p.mobile);
+    if(fa&&!fa.value&&p.address)fa.value=p.address;
     if(tm&&!tm.value&&p.mobile)tm.value=cleanMob10(p.mobile);
+    if(typeof updateLocUi==='function')updateLocUi();
   }
   function hasValidProfile(p){
     return !!(p&&String(p.name||'').trim().length>=2&&/^[6-9]\d{9}$/.test(cleanMob10(p.mobile)));
@@ -645,11 +805,13 @@ function renderLegalDoc(el,text){
     if(closeBtn)closeBtn.style.display=mandatory?'none':'inline-block';
     if(titleEl)titleEl.textContent=mandatory?'Create Your Profile':'My Profile';
     if(subEl)subEl.textContent=mandatory
-      ?'Please register once with your Full Name and 10-digit Mobile Number to continue to the menu, place orders, and receive kitchen updates.'
-      :'Update your Name and Mobile Number to get personalized order alerts and exclusive kitchen notifications.';
+      ?'Please register once with your Full Name, 10-digit Mobile Number and Delivery Address (optional) to continue to the menu and place orders.'
+      :'Update your Name, Mobile Number and default Delivery Address to auto-fill orders and receive kitchen updates.';
     if(saveBtn){saveBtn.disabled=false;saveBtn.textContent=mandatory?'Register & Continue':'Save Profile';}
     document.getElementById('pfName').value=p.name||'';
     document.getElementById('pfMob').value=cleanMob10(p.mobile||'');
+    var pfAddrEl=document.getElementById('pfAddr');
+    if(pfAddrEl)pfAddrEl.value=p.address||'';
     document.getElementById('pfOpt').checked=p.optIn!==false;
     document.getElementById('pfStatus').textContent='';
     document.body.style.overflow=mandatory?'hidden':'';
@@ -703,6 +865,8 @@ function renderLegalDoc(el,text){
     var nm=document.getElementById('pfName').value.trim();
     var mb=cleanMob10(document.getElementById('pfMob').value);
     if(mb.length>10)mb=mb.slice(-10);
+    var pfAddrEl=document.getElementById('pfAddr');
+    var ad=pfAddrEl?pfAddrEl.value.trim():'';
     var opt=document.getElementById('pfOpt').checked;
     var st=document.getElementById('pfStatus');
     var sh=document.getElementById('profSheet');
@@ -713,7 +877,7 @@ function renderLegalDoc(el,text){
     ps.textContent='Saving...';
     st.style.color='#6b5f5a';
     st.textContent='Registering your profile...';
-    api('saveCustomerProfile',[{name:nm,mobile:mb,optIn:opt}]).then(function(r){
+    api('saveCustomerProfile',[{name:nm,mobile:mb,address:ad,optIn:opt}]).then(function(r){
       ps.disabled=false;
       ps.textContent=wasMandatory?'Register & Continue':'Save Profile';
       if(!r||!r.success){
@@ -725,11 +889,14 @@ function renderLegalDoc(el,text){
       var saved={
         name:String(srv.name||nm).trim(),
         mobile:cleanMob10(srv.mobile||mb)||mb,
+        address:String(srv.address!=null?srv.address:ad).trim(),
         profileId:String(srv.profileId||''),
         optIn:srv.optIn!==false,
         synced:true
       };
       saveLocalProfile(saved);
+      var faEl=document.getElementById('fa');
+      if(faEl&&saved.address)faEl.value=saved.address;
       applyProfileToForms(saved);
       if(sh)sh.dataset.mandatory='0';
       st.style.color='#1f7a45';
